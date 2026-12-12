@@ -1,0 +1,53 @@
+2026-12-12 07:31:09 Modelo KC1_k4_L2_s42_f0: 233 muestras de prueba (59 defectuosas); subconjunto para hardware: 50 (17 defectuosas)
+2026-12-12 07:31:09   [shots] job enviado: 770f9c5d-3f98-49eb-a90c-7007f82c4473
+2026-12-12 07:31:13   [noisy] job enviado: 2d391c95-0090-475e-be31-e681b81143c3
+2026-12-12 07:31:23   [hardware] backend: ibm_fez
+2026-12-12 07:31:25   [hardware] job enviado: dcejt7dorb1c738u1q30
+2026-12-12 07:31:50 
+             Alcance Condicion                                       Backend   n      MCC       F1   Recall      AUC    MAE_Z  Concordancia
+     prueba completa     exact                 StatevectorEstimator (exacto) 233 0.251023 0.440678 0.440678 0.658484 0.000000      1.000000
+     prueba completa     shots                            AerSimulator ideal 233 0.266496 0.453782 0.457627 0.664037 0.025780      0.987124
+     prueba completa     noisy AerSimulator + modelo de ruido de fake_torino 233 0.249915 0.434783 0.423729 0.660335 0.157329      0.978541
+subconjunto hardware     exact                 StatevectorEstimator (exacto)  50 0.116599 0.387097 0.352941 0.648841 0.000000      1.000000
+subconjunto hardware     shots                            AerSimulator ideal  50 0.175050 0.437500 0.411765 0.642602 0.029103      0.980000
+subconjunto hardware     noisy AerSimulator + modelo de ruido de fake_torino  50 0.152080 0.400000 0.352941 0.647059 0.174474      0.980000
+subconjunto hardware  hardware                                       ibm_fez  50 0.210631 0.451613 0.411765 0.662210 0.025540      0.960000
+2026-12-12 07:40:45 Modelo KC1_k4_L2_s42_f0: 233 muestras de prueba (59 defectuosas); subconjunto para hardware: 50 (17 defectuosas)
+2026-12-12 07:40:45   [shots] job enviado: e3115655-f10a-41aa-ba5d-68160685826a
+2026-12-12 07:40:51   [noisy] job enviado: ad6a7a16-5b2e-4b8e-bbc1-27ee29fdb4a4
+2026-12-12 07:40:55   [hardware] reutilizado: job dcejt7dorb1c738u1q30 en ibm_fez
+2026-12-12 07:40:55 
+             Alcance Condicion                                    Backend   n      MCC       F1   Recall      AUC    MAE_Z  Concordancia
+     prueba completa     exact              StatevectorEstimator (exacto) 233 0.258233 0.444444 0.440678 0.659945 0.000000      1.000000
+     prueba completa     shots                         AerSimulator ideal 233 0.266496 0.453782 0.457627 0.664037 0.027873      0.982833
+     prueba completa     noisy AerSimulator + modelo de ruido de fake_fez 233 0.281836 0.466667 0.474576 0.660092 0.035432      0.978541
+subconjunto hardware     exact              StatevectorEstimator (exacto)  50 0.116599 0.387097 0.352941 0.645276 0.000000      1.000000
+subconjunto hardware     shots                         AerSimulator ideal  50 0.175050 0.437500 0.411765 0.642602 0.031584      0.980000
+subconjunto hardware     noisy AerSimulator + modelo de ruido de fake_fez  50 0.175050 0.437500 0.411765 0.645276 0.034638      0.980000
+subconjunto hardware  hardware                                    ibm_fez  50 0.210631 0.451613 0.411765 0.662210 0.031116      0.960000
+2026-12-12 07:41:45 Modelo KC1_k4_L2_s42_f0: 233 muestras de prueba (59 defectuosas); subconjunto para hardware: 50 (17 defectuosas)
+2026-12-12 07:41:45   [shots] job enviado: 9097cb9a-6237-4e4f-bc5e-3ea57f9462b4
+2026-12-12 07:41:51   [noisy] job enviado: 7a4619c4-af8c-4e4c-8e1a-bbed26b64717
+2026-12-12 07:41:55   [hardware] reutilizado: job dcejt7dorb1c738u1q30 en ibm_fez
+2026-12-12 07:41:55 
+             Alcance Condicion                                    Backend   n      MCC       F1   Recall      AUC    MAE_Z  Concordancia
+     prueba completa     exact StatevectorEstimator (exacto, precision 0) 233 0.259385 0.450000 0.457627 0.659166 0.000000      1.000000
+     prueba completa     shots                         AerSimulator ideal 233 0.266496 0.453782 0.457627 0.664037 0.023898      0.987124
+     prueba completa     noisy AerSimulator + modelo de ruido de fake_fez 233 0.281836 0.466667 0.474576 0.660092 0.033964      0.991416
+subconjunto hardware     exact StatevectorEstimator (exacto, precision 0)  50 0.175050 0.437500 0.411765 0.647059 0.000000      1.000000
+subconjunto hardware     shots                         AerSimulator ideal  50 0.175050 0.437500 0.411765 0.642602 0.025948      1.000000
+subconjunto hardware     noisy AerSimulator + modelo de ruido de fake_fez  50 0.175050 0.437500 0.411765 0.645276 0.032900      1.000000
+subconjunto hardware  hardware                                    ibm_fez  50 0.210631 0.451613 0.411765 0.662210 0.025072      0.980000
+2026-12-12 07:42:05 Modelo KC1_k4_L2_s42_f0: 233 muestras de prueba (59 defectuosas); subconjunto para hardware: 50 (17 defectuosas)
+2026-12-12 07:42:05   [shots] job enviado: 03ac46bb-ba9c-412a-b477-eaeb39091172
+2026-12-12 07:42:11   [noisy] job enviado: 7e43674e-45f5-40ae-a9cc-a56caed22cc0
+2026-12-12 07:42:15   [hardware] reutilizado: job dcejt7dorb1c738u1q30 en ibm_fez
+2026-12-12 07:42:15 
+             Alcance Condicion                                    Backend   n      MCC       F1   Recall      AUC    MAE_Z  Concordancia
+     prueba completa     exact StatevectorEstimator (exacto, precision 0) 233 0.259385 0.450000 0.457627 0.659166 0.000000      1.000000
+     prueba completa     shots                         AerSimulator ideal 233 0.266496 0.453782 0.457627 0.664037 0.023898      0.987124
+     prueba completa     noisy AerSimulator + modelo de ruido de fake_fez 233 0.281836 0.466667 0.474576 0.660092 0.033964      0.991416
+subconjunto hardware     exact StatevectorEstimator (exacto, precision 0)  50 0.175050 0.437500 0.411765 0.647059 0.000000      1.000000
+subconjunto hardware     shots                         AerSimulator ideal  50 0.175050 0.437500 0.411765 0.642602 0.025948      1.000000
+subconjunto hardware     noisy AerSimulator + modelo de ruido de fake_fez  50 0.175050 0.437500 0.411765 0.645276 0.032900      1.000000
+subconjunto hardware  hardware                                    ibm_fez  50 0.210631 0.451613 0.411765 0.662210 0.025072      0.980000

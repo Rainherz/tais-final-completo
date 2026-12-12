@@ -1,0 +1,104 @@
+17:12:13 === seeds | CM1: n=327, defectuosos=12.8% | seed=123 k=4 L=2 epocas=15 | modelos=['H', 'M', 'LR', 'RF']
+17:12:18   [CM1 s123 f0] H: 14 parametros
+07:29:45 === seeds | CM1: n=327, defectuosos=12.8% | seed=123 k=4 L=2 epocas=15 | modelos=['H', 'M', 'LR', 'RF']
+07:29:45   [CM1 s123 f0] H: 14 parametros
+07:29:54     epoca  1/15  perdida=1.3943  |grad_q|=2.69e-02  (6.8s)
+07:30:02     epoca  2/15  perdida=1.2375  |grad_q|=1.61e-02  (7.9s)
+07:30:09     epoca  3/15  perdida=1.2273  |grad_q|=5.22e-03  (7.7s)
+07:30:16     epoca  4/15  perdida=1.2225  |grad_q|=4.40e-03  (7.0s)
+07:30:23     epoca  5/15  perdida=1.2031  |grad_q|=1.28e-02  (7.0s)
+07:30:31     epoca  6/15  perdida=1.1852  |grad_q|=1.98e-02  (8.1s)
+07:30:40     epoca  7/15  perdida=1.1693  |grad_q|=2.75e-02  (8.2s)
+07:30:48     epoca  8/15  perdida=1.1575  |grad_q|=2.90e-02  (8.4s)
+07:30:55     epoca  9/15  perdida=1.1360  |grad_q|=3.57e-02  (7.1s)
+07:31:02     epoca 10/15  perdida=1.1260  |grad_q|=5.66e-02  (7.4s)
+07:31:10     epoca 11/15  perdida=1.1005  |grad_q|=5.80e-02  (7.6s)
+07:31:18     epoca 12/15  perdida=1.0908  |grad_q|=7.31e-02  (7.7s)
+07:31:25     epoca 13/15  perdida=1.0725  |grad_q|=6.26e-02  (7.0s)
+07:31:32     epoca 14/15  perdida=1.0776  |grad_q|=7.47e-02  (7.3s)
+07:31:39     epoca 15/15  perdida=1.0609  |grad_q|=9.86e-02  (7.3s)
+07:31:39   [CM1 s123 f0] H: MCC=0.327 F1=0.412 AUC=0.749 Rec=0.778  train=114.6s
+07:31:39   [CM1 s123 f0] M: MCC=0.321 F1=0.390 AUC=0.786 Rec=0.889  train=0.1s
+07:31:39   [CM1 s123 f0] LR: MCC=0.403 F1=0.457 AUC=0.741 Rec=0.889  train=0.0s
+07:31:40   [CM1 s123 f0] RF: MCC=0.228 F1=0.333 AUC=0.854 Rec=0.333  train=0.4s
+07:31:40   [CM1 s123 f1] H: 14 parametros
+07:31:47     epoca  1/15  perdida=1.3856  |grad_q|=2.25e-02  (7.5s)
+07:31:55     epoca  2/15  perdida=1.2877  |grad_q|=1.57e-02  (7.6s)
+07:32:02     epoca  3/15  perdida=1.2337  |grad_q|=4.67e-03  (6.8s)
+07:32:09     epoca  4/15  perdida=1.2160  |grad_q|=4.88e-03  (7.4s)
+07:32:16     epoca  5/15  perdida=1.1959  |grad_q|=9.30e-03  (7.0s)
+07:32:24     epoca  6/15  perdida=1.1777  |grad_q|=1.02e-02  (7.4s)
+07:32:31     epoca  7/15  perdida=1.1669  |grad_q|=2.40e-02  (7.3s)
+07:32:38     epoca  8/15  perdida=1.1431  |grad_q|=1.51e-02  (7.5s)
+07:32:46     epoca  9/15  perdida=1.1403  |grad_q|=2.63e-02  (7.3s)
+07:32:53     epoca 10/15  perdida=1.1281  |grad_q|=1.73e-02  (7.1s)
+07:33:00     epoca 11/15  perdida=1.1089  |grad_q|=2.76e-02  (6.9s)
+07:33:07     epoca 12/15  perdida=1.1029  |grad_q|=3.07e-02  (7.2s)
+07:33:14     epoca 13/15  perdida=1.1010  |grad_q|=4.62e-02  (7.1s)
+07:33:22     epoca 14/15  perdida=1.1013  |grad_q|=4.53e-02  (7.5s)
+07:33:29     epoca 15/15  perdida=1.0720  |grad_q|=6.15e-02  (7.4s)
+07:33:29   [CM1 s123 f1] H: MCC=0.442 F1=0.522 AUC=0.795 Rec=0.667  train=108.9s
+07:33:29   [CM1 s123 f1] M: MCC=0.271 F1=0.368 AUC=0.786 Rec=0.778  train=0.1s
+07:33:29   [CM1 s123 f1] LR: MCC=0.218 F1=0.345 AUC=0.795 Rec=0.556  train=0.0s
+07:33:30   [CM1 s123 f1] RF: MCC=0.084 F1=0.154 AUC=0.750 Rec=0.111  train=0.4s
+07:33:30   [CM1 s123 f2] H: 14 parametros
+07:33:37     epoca  1/15  perdida=1.4267  |grad_q|=4.08e-02  (7.5s)
+07:33:44     epoca  2/15  perdida=1.2883  |grad_q|=1.08e-02  (7.0s)
+07:33:51     epoca  3/15  perdida=1.2113  |grad_q|=2.65e-03  (7.4s)
+07:33:59     epoca  4/15  perdida=1.1694  |grad_q|=1.92e-02  (7.3s)
+07:34:06     epoca  5/15  perdida=1.1443  |grad_q|=1.83e-02  (7.2s)
+07:34:13     epoca  6/15  perdida=1.1138  |grad_q|=1.75e-02  (7.2s)
+07:34:20     epoca  7/15  perdida=1.0988  |grad_q|=2.45e-02  (7.0s)
+07:34:27     epoca  8/15  perdida=1.0841  |grad_q|=3.68e-02  (7.0s)
+07:34:34     epoca  9/15  perdida=1.0704  |grad_q|=3.27e-02  (6.9s)
+07:34:42     epoca 10/15  perdida=1.0607  |grad_q|=3.73e-02  (7.6s)
+07:34:49     epoca 11/15  perdida=1.0540  |grad_q|=4.69e-02  (7.1s)
+07:34:56     epoca 12/15  perdida=1.0633  |grad_q|=7.06e-02  (6.9s)
+07:35:03     epoca 13/15  perdida=1.0606  |grad_q|=4.11e-02  (7.5s)
+07:35:11     epoca 14/15  perdida=1.0517  |grad_q|=7.05e-02  (8.0s)
+07:35:19     epoca 15/15  perdida=1.0543  |grad_q|=6.27e-02  (8.1s)
+07:35:19   [CM1 s123 f2] H: MCC=0.171 F1=0.296 AUC=0.741 Rec=0.500  train=109.7s
+07:35:19   [CM1 s123 f2] M: MCC=0.336 F1=0.389 AUC=0.770 Rec=0.875  train=0.1s
+07:35:19   [CM1 s123 f2] LR: MCC=0.349 F1=0.400 AUC=0.759 Rec=0.875  train=0.0s
+07:35:20   [CM1 s123 f2] RF: MCC=0.021 F1=0.133 AUC=0.626 Rec=0.125  train=0.5s
+07:35:20   [CM1 s123 f3] H: 14 parametros
+07:35:27     epoca  1/15  perdida=1.3771  |grad_q|=2.81e-02  (7.1s)
+07:35:34     epoca  2/15  perdida=1.2475  |grad_q|=2.22e-02  (7.1s)
+07:35:41     epoca  3/15  perdida=1.1865  |grad_q|=1.41e-02  (6.9s)
+07:35:48     epoca  4/15  perdida=1.1593  |grad_q|=2.40e-02  (6.9s)
+07:35:55     epoca  5/15  perdida=1.1293  |grad_q|=2.67e-02  (7.0s)
+07:36:02     epoca  6/15  perdida=1.1056  |grad_q|=4.29e-02  (7.0s)
+07:36:09     epoca  7/15  perdida=1.0792  |grad_q|=5.84e-02  (7.3s)
+07:36:16     epoca  8/15  perdida=1.0646  |grad_q|=6.10e-02  (7.1s)
+07:36:24     epoca  9/15  perdida=1.0570  |grad_q|=7.28e-02  (7.4s)
+07:36:31     epoca 10/15  perdida=1.0362  |grad_q|=8.97e-02  (7.1s)
+07:36:38     epoca 11/15  perdida=1.0268  |grad_q|=9.90e-02  (7.3s)
+07:36:46     epoca 12/15  perdida=1.0219  |grad_q|=7.49e-02  (8.2s)
+07:36:54     epoca 13/15  perdida=1.0058  |grad_q|=6.75e-02  (8.1s)
+07:37:01     epoca 14/15  perdida=1.0255  |grad_q|=1.19e-01  (7.0s)
+07:37:08     epoca 15/15  perdida=0.9962  |grad_q|=8.35e-02  (6.8s)
+07:37:08   [CM1 s123 f3] H: MCC=0.102 F1=0.250 AUC=0.601 Rec=0.500  train=108.2s
+07:37:08   [CM1 s123 f3] M: MCC=0.148 F1=0.273 AUC=0.621 Rec=0.750  train=0.1s
+07:37:08   [CM1 s123 f3] LR: MCC=0.217 F1=0.316 AUC=0.634 Rec=0.750  train=0.0s
+07:37:09   [CM1 s123 f3] RF: MCC=0.145 F1=0.250 AUC=0.686 Rec=0.250  train=0.4s
+07:37:09   [CM1 s123 f4] H: 14 parametros
+07:37:16     epoca  1/15  perdida=1.3759  |grad_q|=2.59e-02  (7.0s)
+07:37:23     epoca  2/15  perdida=1.2510  |grad_q|=2.02e-02  (7.0s)
+07:37:30     epoca  3/15  perdida=1.2090  |grad_q|=1.07e-02  (6.9s)
+07:37:37     epoca  4/15  perdida=1.1958  |grad_q|=8.07e-03  (6.9s)
+07:37:43     epoca  5/15  perdida=1.1781  |grad_q|=2.02e-02  (6.9s)
+07:37:51     epoca  6/15  perdida=1.1537  |grad_q|=2.76e-02  (7.1s)
+07:37:57     epoca  7/15  perdida=1.1307  |grad_q|=3.90e-02  (6.9s)
+07:38:07     epoca  8/15  perdida=1.1180  |grad_q|=5.67e-02  (9.9s)
+07:38:17     epoca  9/15  perdida=1.1109  |grad_q|=5.84e-02  (9.5s)
+07:38:24     epoca 10/15  perdida=1.1052  |grad_q|=5.60e-02  (7.5s)
+07:38:31     epoca 11/15  perdida=1.0946  |grad_q|=8.03e-02  (7.2s)
+07:38:38     epoca 12/15  perdida=1.0946  |grad_q|=1.01e-01  (6.9s)
+07:38:45     epoca 13/15  perdida=1.0945  |grad_q|=8.12e-02  (6.9s)
+07:38:52     epoca 14/15  perdida=1.0760  |grad_q|=1.27e-01  (7.2s)
+07:38:59     epoca 15/15  perdida=1.1343  |grad_q|=1.47e-01  (6.8s)
+07:38:59   [CM1 s123 f4] H: MCC=0.115 F1=0.258 AUC=0.715 Rec=0.500  train=110.6s
+07:38:59   [CM1 s123 f4] M: MCC=0.142 F1=0.276 AUC=0.735 Rec=0.500  train=0.1s
+07:38:59   [CM1 s123 f4] LR: MCC=0.102 F1=0.250 AUC=0.735 Rec=0.500  train=0.0s
+07:39:00   [CM1 s123 f4] RF: MCC=0.257 F1=0.353 AUC=0.780 Rec=0.375  train=0.4s
+07:39:00 FIN

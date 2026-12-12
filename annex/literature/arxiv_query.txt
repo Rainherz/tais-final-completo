@@ -1,0 +1,4 @@
+Fecha: 2026-12-12
+API: http://export.arxiv.org/api/query
+search_query: (all:"quantum machine learning" OR all:"quantum neural network" OR all:"variational quantum" OR all:"quantum support vector" OR all:"quantum annealing") AND (all:"defect prediction" OR all:"bug prediction" OR all:"fault prediction" OR all:"vulnerability detection")
+Resultados totales: 6

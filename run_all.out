@@ -1,0 +1,55 @@
+[    580s] --exp main --datasets CM1 --save-models -> ok
+[    927s] --exp main --datasets PC1 --save-models -> ok
+[    553s] --exp seeds --datasets CM1 --seeds 7 -> ok
+[    561s] --exp seeds --datasets CM1 --seeds 123 -> ok
+[    377s] --exp ablation --datasets CM1 --qubits 6 --reps 1 --models H M LR -> ok
+[     76s] --exp ablation --datasets CM1 --qubits 4 --reps 1 --models H M LR -> ok
+[   1980s] --exp main --datasets KC1 --save-models -> ok
+[    318s] --exp ablation --datasets CM1 --qubits 4 --reps 2 --models H-noEnt -> ok
+[   1173s] --exp ablation --datasets CM1 --qubits 6 --reps 2 --models H M LR -> ok
+Dataset           Modelo           MCC            F1           AUC        Recall        BalAcc
+    CM1 Híbrido (Qiskit) 0.218 ± 0.198 0.345 ± 0.137 0.719 ± 0.127 0.614 ± 0.147 0.644 ± 0.128
+    CM1      MLP clásico 0.212 ± 0.147 0.332 ± 0.098 0.705 ± 0.123 0.661 ± 0.142 0.648 ± 0.099
+    CM1   Reg. logística 0.246 ± 0.137 0.350 ± 0.096 0.717 ± 0.115 0.683 ± 0.188 0.668 ± 0.086
+    CM1    Random Forest 0.097 ± 0.092 0.185 ± 0.124 0.709 ± 0.121 0.186 ± 0.128 0.547 ± 0.044
+    KC1 Híbrido (Qiskit) 0.244 ± 0.063 0.465 ± 0.040 0.689 ± 0.056 0.588 ± 0.090 0.635 ± 0.035
+    KC1      MLP clásico 0.248 ± 0.071 0.466 ± 0.049 0.693 ± 0.057 0.612 ± 0.138 0.638 ± 0.042
+    KC1   Reg. logística 0.225 ± 0.076 0.463 ± 0.044 0.700 ± 0.050 0.650 ± 0.051 0.628 ± 0.043
+    KC1    Random Forest 0.303 ± 0.085 0.479 ± 0.079 0.721 ± 0.017 0.493 ± 0.114 0.655 ± 0.048
+    PC1 Híbrido (Qiskit) 0.255 ± 0.080 0.295 ± 0.050 0.830 ± 0.043 0.691 ± 0.138 0.714 ± 0.069
+    PC1      MLP clásico 0.288 ± 0.047 0.297 ± 0.022 0.836 ± 0.039 0.855 ± 0.122 0.756 ± 0.046
+    PC1   Reg. logística 0.250 ± 0.119 0.291 ± 0.076 0.845 ± 0.039 0.673 ± 0.219 0.709 ± 0.104
+    PC1    Random Forest 0.372 ± 0.132 0.405 ± 0.119 0.870 ± 0.023 0.345 ± 0.100 0.657 ± 0.052
+Dataset           Modelo  Parametros Entrenamiento por fold (s) Inferencia por 100 muestras (s)
+    CM1 Híbrido (Qiskit)          14           114.008 ± 29.288                          0.0800
+    CM1      MLP clásico          13              0.071 ± 0.005                          0.0000
+    CM1   Reg. logística           5              0.002 ± 0.002                          0.0000
+    CM1    Random Forest       17488              0.371 ± 0.004                          0.0268
+    KC1 Híbrido (Qiskit)          14           393.420 ± 34.919                          0.0803
+    KC1      MLP clásico          13              0.241 ± 0.010                          0.0007
+    KC1   Reg. logística           5              0.007 ± 0.004                          0.0002
+    KC1    Random Forest       99758              0.704 ± 0.161                          0.0115
+    PC1 Híbrido (Qiskit)          14          587.581 ± 802.066                          0.1628
+    PC1      MLP clásico          13              0.368 ± 0.534                          0.0000
+    PC1   Reg. logística           5              0.008 ± 0.010                          0.0004
+    PC1    Random Forest       22812              0.843 ± 0.866                          0.0329
+Grupo Comparacion Metrica  n  Mediana_dif  p_valor  Significativo  Cliff_delta     Magnitud
+  CM1      H vs M     MCC 15    -0.033757 0.389404          False    -0.120000 despreciable
+  CM1     H vs LR     MCC 15    -0.053828 0.106995          False    -0.151111      pequeño
+  CM1     H vs RF     MCC 15     0.098764 0.094604          False     0.440000      mediano
+ k  L                Modelo  Parametros           MCC            F1           AUC Entrenamiento por fold (s)
+ 4  1      Híbrido (Qiskit)          10 0.207 ± 0.247 0.342 ± 0.174 0.715 ± 0.153                      438.0
+ 4  1        Reg. logística           5 0.246 ± 0.137 0.350 ± 0.096 0.717 ± 0.115                        0.0
+ 4  1           MLP clásico           7 0.184 ± 0.111 0.302 ± 0.062 0.710 ± 0.121                        0.6
+ 4  2      Híbrido (Qiskit)          14 0.218 ± 0.198 0.345 ± 0.137 0.719 ± 0.127                      114.0
+ 4  2 Híbrido sin entrelaz.          14 0.236 ± 0.199 0.357 ± 0.151 0.694 ± 0.118                      411.7
+ 4  2        Reg. logística           5 0.246 ± 0.137 0.350 ± 0.096 0.717 ± 0.115                        0.0
+ 4  2           MLP clásico          13 0.212 ± 0.147 0.332 ± 0.098 0.705 ± 0.123                        0.1
+ 4  2         Random Forest       17488 0.097 ± 0.092 0.185 ± 0.124 0.709 ± 0.121                        0.4
+ 6  1      Híbrido (Qiskit)          14 0.166 ± 0.232 0.318 ± 0.159 0.706 ± 0.119                      490.0
+ 6  1        Reg. logística           7 0.159 ± 0.174 0.278 ± 0.125 0.667 ± 0.106                        0.0
+ 6  1           MLP clásico          17 0.116 ± 0.149 0.260 ± 0.102 0.622 ± 0.081                        0.4
+ 6  2      Híbrido (Qiskit)          20 0.131 ± 0.221 0.273 ± 0.157 0.660 ± 0.123                      233.0
+ 6  2        Reg. logística           7 0.159 ± 0.174 0.278 ± 0.125 0.667 ± 0.106                        0.0
+ 6  2           MLP clásico          17 0.116 ± 0.149 0.260 ± 0.102 0.622 ± 0.081                        0.1
+figuras en C:\Users\james\TAIS\tais-final\figures
