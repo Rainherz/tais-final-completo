@@ -21,13 +21,14 @@ import pandas as pd
 import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sklearn.metrics import f1_score, matthews_corrcoef, precision_score, recall_score
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 warnings.filterwarnings("ignore")
 
+from src.code_metrics import ESTIMATED, extract_metrics  # noqa: E402
 from src.data import load_dataset, log_transform  # noqa: E402
 from src.models import (MLP, HybridNet, make_logreg, make_rf, mlp_hidden_for,  # noqa: E402
                         predict_proba_torch, train_torch)
@@ -192,3 +193,29 @@ def predict(inp: PredictIn):
         hardware=hw,
     )
     return res
+
+
+class CodeIn(BaseModel):
+    code: str = Field(max_length=20000)
+    metrics: dict[str, float] | None = None      # valores editados a mano
+
+
+@app.post("/api/code")
+def predict_code(inp: CodeIn):
+    """Evalua codigo nuevo con los modelos de KC1, promediando los 5 folds."""
+    try:
+        metrics = extract_metrics(inp.code)
+    except ValueError as err:
+        raise HTTPException(422, str(err))
+    folds = [_get("KC1", f) for f in range(N_FOLDS)]
+    names, X = folds[0]["names"], folds[0]["X"]
+    metrics.update({n: v for n, v in (inp.metrics or {}).items() if n in metrics})
+    x = np.array([[metrics[n] for n in names]], dtype=float)
+    probs = [_probs(s, x)[0] for s in folds]
+    models = []
+    for mid, name in MODEL_NAMES.items():
+        p = [float(P[mid][0]) for P in probs]
+        models.append(dict(id=mid, name=name, p=float(np.mean(p)), min=min(p), max=max(p)))
+    outside = [dict(name=n, value=float(x[0, i]), lo=float(X[:, i].min()), hi=float(X[:, i].max()))
+               for i, n in enumerate(names) if not X[:, i].min() <= x[0, i] <= X[:, i].max()]
+    return dict(names=names, metrics=metrics, estimated=ESTIMATED, models=models, outside=outside)

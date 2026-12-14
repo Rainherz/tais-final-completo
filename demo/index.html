@@ -86,6 +86,11 @@
                background: #efefec; color: var(--muted); cursor: pointer; border: 1px solid transparent; }
   .folds div.test { background: var(--accent); color: #fff; font-weight: 600; }
   .folds div:not(.test):hover { border-color: var(--accent); }
+  textarea { width: 100%; min-height: 300px; resize: vertical; padding: 10px 12px; border: 1px solid var(--line);
+         border-radius: 6px; font: 13px/1.45 Consolas, ui-monospace, monospace; tab-size: 4; white-space: pre; }
+  .codegrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .codegrid { grid-template-columns: 1fr; } }
+  .warn { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: #fbeed8; font-size: 13px; }
   .foldnote { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
 </style>
 </head>
@@ -145,6 +150,33 @@
       en <i>ibm_fez</i> durante el experimento. Esta demo no envía trabajos a IBM Quantum.</p>
   </section>
 </main>
+
+<section class="fold" style="padding-bottom:20px">
+  <div class="card">
+    <h2>Probar con código propio (C/C++, modelos de KC1)</h2>
+    <div class="codegrid">
+      <div>
+        <label for="example">Ejemplo</label>
+        <select id="example"><option value="">— pegar código propio —</option></select>
+        <label for="code">Una sola función</label>
+        <textarea id="code" spellcheck="false" placeholder="Pegue aquí una función en C o C++"></textarea>
+        <div class="row"><button id="gocode">Analizar código</button></div>
+        <p class="note">El código solo se analiza como texto: no se compila ni se ejecuta. Los modelos
+          aprendieron de módulos C++ de la NASA (KC1) y aciertan de forma limitada (híbrido: MCC 0.24,
+          recall 0.59, F1 0.47 en validación cruzada). La probabilidad sirve para priorizar qué revisar,
+          no confirma que haya un defecto.</p>
+      </div>
+      <div>
+        <div id="codeout" class="loading">Elija un ejemplo o pegue una función y pulse «Analizar código».</div>
+        <details id="codeedit" style="display:none">
+          <summary>Ver y editar las métricas calculadas</summary>
+          <div class="metrics"><table id="ctab"></table></div>
+          <div class="row"><button class="ghost" id="gocode2">Recalcular con estos valores</button></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="fold">
   <div class="card">
@@ -306,6 +338,123 @@ async function changeView() {
   await loadFold();
 }
 
+const EXAMPLES = {
+  "Simple: máximo de dos números": `int maximo(int a, int b)
+{
+    if (a > b)
+        return a;
+    return b;
+}`,
+  "Media: promedio de valores válidos": `double promedio(const double *v, int n, double minimo, double maximo)
+{
+    double suma = 0.0;
+    int cuenta = 0;
+
+    if (v == 0 || n <= 0)
+        return 0.0;
+
+    // solo se promedian los valores dentro del rango
+    for (int i = 0; i < n; i++) {
+        if (v[i] >= minimo && v[i] <= maximo) {
+            suma += v[i];
+            cuenta++;
+        }
+    }
+    return cuenta > 0 ? suma / cuenta : 0.0;
+}`,
+  "Compleja: procesar una trama": `int procesar_trama(const unsigned char *buf, int len, int modo, int *salida, int max_salida)
+{
+    int i = 0, n = 0, estado = 0, suma = 0, largo = 0, errores = 0;
+
+    if (buf == NULL || salida == NULL || len <= 0)
+        return -1;
+
+    while (i < len && n < max_salida) {
+        unsigned char c = buf[i++];
+        switch (estado) {
+        case 0:
+            if (c == 0x7E) { estado = 1; suma = 0; }
+            break;
+        case 1:
+            largo = c;
+            if (largo > max_salida - n || largo == 0) { errores++; estado = 0; }
+            else estado = 2;
+            break;
+        case 2:
+            suma = (suma + c) & 0xFF;
+            if (modo == 1 && c >= 'a' && c <= 'z')
+                c = c - 'a' + 'A';
+            else if (modo == 2)
+                c ^= 0x55;
+            else if (modo == 3 && (c < 32 || c > 126)) {
+                errores++;
+                c = '?';
+            }
+            salida[n++] = c;
+            if (--largo == 0) estado = 3;
+            break;
+        case 3:
+            if (c != suma) {
+                errores++;
+                if (modo != 0 && n > 0) n--;
+            }
+            estado = 0;
+            break;
+        default:
+            estado = 0;
+        }
+    }
+
+    if (estado != 0 && errores == 0)
+        return -2;
+    for (i = 0; i < n; i++) {
+        if (salida[i] < 0 || salida[i] > 255) {
+            salida[i] = 0;
+            errores++;
+        }
+    }
+    return errores > 0 ? -errores : n;
+}`,
+};
+
+async function analyzeCode(useEdited) {
+  const body = { code: $("code").value };
+  if (useEdited) {
+    body.metrics = {};
+    document.querySelectorAll("#ctab input").forEach(i => body.metrics[i.dataset.n] = parseFloat(i.value) || 0);
+  }
+  $("codeout").innerHTML = '<span class="loading">Calculando…</span>';
+  const res = await fetch("/api/code", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    $("codeout").innerHTML = `<div class="warn">${typeof e.detail === "string" ? e.detail : "No se pudo analizar el código."}</div>`;
+    $("codeedit").style.display = "none";
+    return;
+  }
+  const r = await res.json();
+  const m = r.metrics, pct = v => (v * 100).toFixed(1);
+  const outside = r.outside.length ? `<div class="warn"><b>Fuera del rango de KC1:</b> ${r.outside.map(o =>
+    `${o.name} = ${o.value} (KC1: ${o.lo} a ${o.hi})`).join("; ")}. La predicción es poco confiable.</div>` : "";
+  $("codeout").innerHTML = `<p class="scores" style="margin:0 0 8px"><b>${m.LOC_TOTAL}</b> líneas ·
+      complejidad ciclomática <b>${m.CYCLOMATIC_COMPLEXITY}</b> · volumen de Halstead <b>${m.HALSTEAD_VOLUME}</b>
+      ${useEdited ? '<span class="pill neutral">métricas editadas</span>' : ""}</p>` + outside +
+    r.models.map(x => `<div class="model"><div class="top"><span>${x.name}</span><span>${pct(x.p)} %</span></div>
+      <div class="bar"><div class="fill ${x.id === "H" ? "h" : ""}" style="width:${pct(x.p)}%"></div><div class="thr"></div></div>
+      <div class="meta">${x.p >= 0.5 ? "Riesgo alto: revisar" : "Riesgo bajo"} · promedio de 5 folds (entre ${pct(x.min)} % y ${pct(x.max)} %)</div></div>`).join("");
+  $("codeedit").style.display = "";
+  if (!useEdited) {
+    $("ctab").innerHTML = "<tr><th>Métrica</th><th>Valor</th></tr>" + r.names.map(n =>
+      `<tr><td>${n}${r.estimated.includes(n) ? ' <span class="tag fp">estimada</span>' : ""}</td>
+       <td><input type="number" step="any" data-n="${n}" value="${m[n]}"></td></tr>`).join("");
+  }
+}
+
+$("example").innerHTML += Object.keys(EXAMPLES).map(k => `<option>${k}</option>`).join("");
+$("example").onchange = () => { $("code").value = EXAMPLES[$("example").value] || ""; if ($("code").value) analyzeCode(false); };
+$("code").oninput = () => { $("example").value = ""; };
+$("gocode").onclick = () => analyzeCode(false);
+$("gocode2").onclick = () => analyzeCode(true);
 $("ds").onchange = changeView;
 $("foldsel").onchange = changeView;
 $("filter").onchange = loadSamples;

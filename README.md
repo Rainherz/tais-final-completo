@@ -77,6 +77,12 @@ modelo, con la matriz de confusión, MCC, recall y F1 de cada uno. No envía tra
 Quantum; para las 50 muestras de KC1 (fold 1, índice 0 en los archivos) ejecutadas en hardware
 muestra el resultado guardado.
 
+El cuadro **Probar con código propio** acepta una función en C o C++, calcula las 21 métricas de
+KC1 (`src/code_metrics.py`) y muestra la probabilidad de cada modelo de KC1, promediando los 5
+folds. El código solo se analiza como texto. Es una aproximación a la herramienta original de
+NASA: la complejidad de diseño y la esencial se estiman, y el conteo de líneas, operadores y
+operandos puede diferir.
+
 ### Artículo y presentación
 
 ```bash
