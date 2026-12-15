@@ -32,17 +32,59 @@ CLOSERS = {")", "]", "}"}          # cada par (), [] y {} cuenta como un solo op
 QUALIFIERS = {"const", "override", "final", "noexcept", "volatile"}
 
 
+CONTROL = {"if", "for", "while", "switch", "catch", "do", "else", "try", "return"}
+
+
+def _skip_back(tokens, j, skip):
+    while j >= 0 and tokens[j][1] in skip:
+        j -= 1
+    return j
+
+
+def _matching_open(tokens, j):
+    """Indice del '(' que abre el ')' en j, o -1."""
+    depth = 0
+    for k in range(j, -1, -1):
+        if tokens[k][1] == ")":
+            depth += 1
+        elif tokens[k][1] == "(":
+            depth -= 1
+            if depth == 0:
+                return k
+    return -1
+
+
+def _opens_function_body(tokens, i):
+    """True si la llave en i abre el cuerpo de una funcion (y no un if/for/while sueltos)."""
+    j = _skip_back(tokens, i - 1, QUALIFIERS)
+    if j >= 0 and tokens[j][1] != ")":
+        # tipo de retorno al final:  f(...) [calificadores] -> tipo {
+        k = j
+        while k >= 0 and tokens[k][1] not in (";", "{", "}", "->"):
+            k -= 1
+        if k < 0 or tokens[k][1] != "->":
+            return False
+        j = _skip_back(tokens, k - 1, QUALIFIERS)
+    if j < 0 or tokens[j][1] != ")":
+        return False
+    p = _matching_open(tokens, j)
+    if p <= 0:
+        return False
+    if any(t[1] == "operator" for t in tokens[max(0, p - 3):p]):
+        return True
+    prev_kind, prev = tokens[p - 1][0], tokens[p - 1][1]
+    if prev in CONTROL:
+        return False
+    return prev_kind == "word" or prev in (">", "]")
+
+
 def _find_function(tokens):
     """Indices (inicio, fin) de los cuerpos de funcion que no estan dentro de otro."""
     bodies, depth, start = [], 0, None
     for i, (kind, text, _) in enumerate(tokens):
         if text == "{":
-            if start is None:
-                j = i - 1
-                while j >= 0 and tokens[j][1] in QUALIFIERS:
-                    j -= 1
-                if j >= 0 and tokens[j][1] == ")":
-                    start, depth = i, 0
+            if start is None and _opens_function_body(tokens, i):
+                start, depth = i, 0
             if start is not None:
                 depth += 1
         elif text == "}" and start is not None:
@@ -51,6 +93,32 @@ def _find_function(tokens):
                 bodies.append((start, i))
                 start = None
     return bodies, start is not None
+
+
+def _signature_start(tokens, body_start):
+    """Primer token de la firma: lo que sigue al ultimo ';', '{' o '}' previo al cuerpo."""
+    k = body_start - 1
+    while k >= 0 and tokens[k][1] not in (";", "{", "}"):
+        k -= 1
+    return k + 1
+
+
+def _is_rvalue_ref(tokens, i):
+    """'&&' usado como referencia (T&& x, auto&& x) y no como AND logico."""
+    prev = tokens[i - 1][1] if i else ""
+    if prev in KEYWORDS or prev == ">":
+        return True
+    if i + 2 >= len(tokens) or tokens[i + 1][0] != "word" or tokens[i - 1][0] != "word":
+        return False
+    after = tokens[i + 2][1]
+    if after == "=":
+        return True
+    if after == ":":                       # for (T&& x : v), pero no  c ? a && b : d
+        k = i - 1
+        while k >= 0 and tokens[k][1] not in (";", "{", "}", "?"):
+            k -= 1
+        return k < 0 or tokens[k][1] != "?"
+    return False
 
 
 def extract_metrics(code: str) -> dict[str, float]:
@@ -70,26 +138,32 @@ def extract_metrics(code: str) -> dict[str, float]:
         raise ValueError("No se encontró una función C/C++ (firma seguida de un cuerpo entre llaves).")
     if len(bodies) > 1:
         raise ValueError(f"Hay {len(bodies)} funciones: pegue una sola, como los módulos de KC1.")
-    body_start = bodies[0][0]
+    body_start, body_end = bodies[0]
+    sig_start = _signature_start(tokens, body_start)
+    first, last = tokens[sig_start][2], tokens[body_end][2]
+    span = range(first, last + 1)
 
-    # ---- lineas ----
-    n_lines = code.count("\n") + 1
+    # ---- lineas (solo las de la funcion: se ignoran #include, comentarios previos, etc.) ----
+    n_lines = last - first + 1
     has_code, has_comment = set(), set()
-    for i, (kind, text, ln) in enumerate(tokens):
+    for i in range(body_start + 1, body_end):
         # la firma y las llaves sueltas no se cuentan como lineas ejecutables
-        if i > body_start and text not in ("{", "}", ";"):
-            has_code.add(ln)
+        if tokens[i][1] not in ("{", "}", ";"):
+            has_code.add(tokens[i][2])
     for kind, text, ln in every:
         if kind == "comment":
             has_comment.update(range(ln, ln + text.count("\n") + 1))
-    all_code = {t[2] for t in tokens}
-    blank = sum(1 for s in code.split("\n") if not s.strip())
+    has_comment &= set(span)
+    all_code = {t[2] for t in tokens[sig_start:body_end + 1]}
+    lines = code.split("\n")
+    blank = sum(1 for ln in span if not lines[ln].strip())
 
-    # ---- Halstead ----
+    # ---- Halstead y ciclomatica (decisiones solo dentro del cuerpo) ----
     operators, operands = [], []
     cc = 1
-    for kind, text, _ in tokens:
-        if text in DECISIONS:
+    for i in range(sig_start, body_end + 1):
+        kind, text, _ = tokens[i]
+        if i > body_start and text in DECISIONS and not (text == "&&" and _is_rvalue_ref(tokens, i)):
             cc += 1
         if text in CLOSERS:
             continue
