@@ -420,7 +420,7 @@ def main():
     agenda = ["Problema: predicción de defectos", "¿Por qué cuántica? Feynman y la era NISQ",
               "Capítulo 15 y preguntas de investigación", "Método: pipeline, circuito y protocolo",
               "Resultados: desempeño, configuración, costo y hardware", "RQ4: Qiskit frente a Cirq",
-              "Demostración: de una función C/C++ a un riesgo", "Amenazas, conclusiones y trabajo futuro"]
+              "Demostración: aplicación web y código C/C++", "Amenazas, conclusiones y trabajo futuro"]
     cw, ch, gx, gy = 14.0, 2.65, 1.3, 0.55
     for i, item in enumerate(agenda):
         col, row = divmod(i, 4)
@@ -807,51 +807,61 @@ def main():
              "porque usamos Cirq sin TensorFlow Quantum. Y la velocidad que logramos en Cirq dependió de optimizar el "
              "lote a mano, lo que refuerza la idea del capítulo: Qiskit baja la curva; Cirq pide más trabajo manual.")
 
-    # ---- 18. web demo -----------------------------------------------------------------------------------------
-    s = new("Demostración: aplicación web local")
-    picture(s, os.path.join(IMG, "demo_web.png"), L0, T0, w=20.4, h=12.4)
-    text(s, 23.4, T0 + 0.2, 8.2, 12.4, [
-        "Elige un módulo de prueba de CM1, KC1 o PC1",
-        "Probabilidad de defecto de los **4 modelos**",
+    # ---- 18. web demo: single-module prediction -------------------------------------------------------------
+    s = new("Demostración: predicción de un módulo")
+    picture(s, os.path.join(IMG, "demo_predict.png"), L0, T0, w=20.6, h=12.5)
+    text(s, 23.3, T0 + 0.2, 8.3, 12.4, [
+        "Se elige un módulo de prueba de CM1, KC1 o PC1",
+        "Probabilidad de defecto de los **4 modelos**, con acierto o error",
         "Ángulos que entran al circuito y ⟨Z₀⟩",
-        "Si la muestra corrió en ibm_fez, muestra el **resultado real**",
-    ], size=17, bullets=True, space_after=9)
-    text(s, L0, 15.6, 20.4, 1.0, "python -m uvicorn demo.app:app → http://127.0.0.1:8000", size=12,
+        "Ejemplo: módulo #1 de KC1, defectuoso: el híbrido da **35.6 %** en simulador y **35.0 %** en ibm_fez",
+    ], size=16, bullets=True, space_after=9)
+    text(s, L0, 15.9, 20.6, 0.9, "python -m uvicorn demo.app:app → http://127.0.0.1:8000", size=12,
          color=GRAY, font=MONO_FONT, align=PP_ALIGN.CENTER)
-    notes(s, "La demo es una aplicación web local con FastAPI. Carga el modelo híbrido entrenado y los tres clásicos. "
-             "Elegimos un módulo de prueba y vemos la probabilidad de cada modelo, los cuatro ángulos del circuito y "
-             "el valor de Z. Para las 50 muestras que corrimos en IBM, también muestra el resultado del hardware real. "
-             "La demo no envía trabajos a IBM.")
+    notes(s, "La demo es una aplicación web local con FastAPI que carga los modelos entrenados. Elegimos un módulo "
+             "de prueba de KC1 que corrimos en el hardware de IBM. Es un módulo defectuoso: el híbrido le da 35.6 % "
+             "en el simulador y 35.0 % en ibm_fez, así que el hardware coincide, pero ambos lo clasifican como sano: "
+             "es un falso negativo, igual que el MLP y el Random Forest; solo la regresión logística acierta. A la "
+             "derecha se ven los cuatro ángulos que entran al circuito y el valor de Z medido. La demo no envía "
+             "trabajos a IBM: muestra los resultados guardados del experimento.")
 
-    # ---- 19. C/C++ demo --------------------------------------------------------------------------------------
+    # ---- 19. web demo: whole fold -----------------------------------------------------------------------------
+    s = new("Demostración: evaluación de todo el fold")
+    picture(s, os.path.join(IMG, "demo_fold.png"), L0, T0, w=19.6, h=13.6)
+    text(s, 22.4, T0 + 0.2, 9.2, 13.4, [
+        "Cada línea vertical es un **módulo**; cada fila, un modelo (fold 1 de KC1, 233 módulos)",
+        "Verde: acierto · rojo: defecto no detectado · naranja: falsa alarma",
+        "El híbrido y el MLP fallan en **casi los mismos** módulos: el límite está en la entrada de 4 componentes",
+        "Fila ibm_fez: 50 módulos, **98 %** de concordancia con el simulador",
+    ], size=16, bullets=True, space_after=9)
+    notes(s, "El segundo panel evalúa todo el fold de prueba. Cada línea vertical es un módulo y cada fila un modelo; "
+             "los defectuosos van a la izquierda y los sanos a la derecha. Lo interesante es que el híbrido y el MLP "
+             "fallan en casi los mismos módulos defectuosos: eso sugiere que el límite no es el modelo, sino la "
+             "información que queda tras reducir a cuatro componentes. La última fila muestra las 50 muestras "
+             "ejecutadas en ibm_fez, que coinciden con el simulador en el 98 % de los casos.")
+
+    # ---- 20. C/C++ demo --------------------------------------------------------------------------------------
     s = new("Demo: de una función C/C++ a un riesgo")
-    box(s, L0, T0 + 0.1, 11.4, 10.6, fill=RGBColor(0x2B, 0x2B, 0x33))
-    text(s, L0 + 0.3, T0 + 0.4, 10.9, 10.0, DEMO_CODE.split("\n"), size=12, color=RGBColor(0xEE, 0xEE, 0xEE),
-         font=MONO_FONT, space_after=0)
-    arrow(s, 14.0, 7.6, 1.3, 1.1)
-    m = demo_metrics()
-    show = [("LOC_TOTAL", "LOC total"), ("CYCLOMATIC_COMPLEXITY", "Ciclomática v(G)"),
-            ("ESSENTIAL_COMPLEXITY", "Esencial (estimada)"), ("BRANCH_COUNT", "Ramas"),
-            ("NUM_OPERATORS", "Operadores N₁"), ("NUM_OPERANDS", "Operandos N₂"),
-            ("HALSTEAD_VOLUME", "Volumen Halstead"), ("HALSTEAD_EFFORT", "Esfuerzo Halstead")]
-    table(s, ["Métrica KC1 (8 de 21)", "Valor"], [[lab, fmt_num(m[k])] for k, lab in show],
-          15.6, T0 + 0.1, 8.8, col_w=[5.4, 3.4], size=14, row_h=1.15)
-    arrow(s, 24.75, 7.6, 1.3, 1.1)
-    box(s, 26.4, T0 + 0.1, 5.2, 10.6, fill=VIOLET_SOFT)
-    text(s, 26.6, T0 + 0.5, 4.8, 9.8, [
-        "**21 métricas**", "log1p, escalado y PCA del fold", "4 modelos de KC1", "**Probabilidad de defecto**"],
-        size=16, align=PP_ALIGN.CENTER, space_after=18, anchor=MSO_ANCHOR.MIDDLE)
+    picture(s, os.path.join(IMG, "demo_code.png"), L0, T0, w=19.8, h=10.8)
+    box(s, 22.6, T0 + 0.1, 9.0, 10.6, fill=VIOLET_SOFT)
+    text(s, 22.9, T0 + 0.4, 8.4, 10.0, [
+        "Búsqueda binaria en C",
+        "**13** líneas · ciclomática **4** · volumen **369.21**",
+        "21 métricas → log1p, escalado y PCA del fold → **4 modelos de KC1**",
+        "Híbrido **52.4 %** · MLP 63.2 % · RegLog 57.4 % · RF 63.7 %",
+        "**Riesgo alto en los cuatro: revisar**",
+    ], size=15, align=PP_ALIGN.CENTER, space_after=14, anchor=MSO_ANCHOR.MIDDLE)
     box(s, L0, 14.2, W0, 2.6, fill=LIGHT)
     text(s, L0 + 0.4, 14.2, W0 - 0.8, 2.6, [
         "Solo **C/C++**, porque KC1 proviene de código C++. El código se analiza como texto: no se compila ni se ejecuta.",
         "Extractor propio (src/code_metrics.py): **aproximación** de McCabe IQ de NASA; diseño y esencial se estiman."],
         size=15, anchor=MSO_ANCHOR.MIDDLE, space_after=3)
     notes(s, "La novedad de la demo: se pega una función en C o C++ y el extractor calcula las 21 métricas del esquema "
-             "de KC1. Aquí, una búsqueda binaria: 13 líneas, complejidad ciclomática 4 y las métricas de Halstead. "
-             "Esas métricas pasan por la misma transformación del fold y los cuatro modelos de KC1 devuelven una "
-             "probabilidad de defecto. Solo aceptamos C y C++ porque KC1 es código C++. El extractor es una "
-             "aproximación de la herramienta McCabe IQ que usó NASA; las complejidades de diseño y esencial se "
-             "estiman. Los valores de la tabla los calcula el propio extractor sobre esta función.")
+             "de KC1. Aquí, una búsqueda binaria: 13 líneas, complejidad ciclomática 4 y volumen de Halstead 369. "
+             "Esas métricas pasan por la misma transformación de cada fold y los cuatro modelos de KC1 devuelven una "
+             "probabilidad promediada sobre los cinco folds: todos la marcan como riesgo alto. Es una forma de "
+             "priorizar qué revisar, no una prueba de que haya un defecto. Solo aceptamos C y C++ porque KC1 es "
+             "código C++, y el extractor es una aproximación de la herramienta McCabe IQ que usó NASA.")
 
     # ---- 20. threats -------------------------------------------------------------------------------------------
     s = new("Amenazas a la validez")
