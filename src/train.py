@@ -7,6 +7,10 @@ Ejemplos:
   python -m src.train --exp main --datasets CM1 PC1 KC1
   python -m src.train --exp seeds --datasets CM1 --seeds 7 123
   python -m src.train --exp ablation --datasets CM1 --qubits 6 --reps 1 --models H M LR
+  QUANTUM_BACKEND=cirq python -m src.train --exp main --datasets CM1   # (o --backend cirq)
+
+Con el backend cirq los archivos llevan el sufijo _cirq (raw, history, models, logs) y no
+pisan los de Qiskit, cuyos nombres no cambian.
 """
 from __future__ import annotations
 
@@ -22,8 +26,9 @@ from sklearn.model_selection import StratifiedKFold
 
 from .data import ROOT, load_dataset, preprocess_fold
 from .evaluate import compute_metrics
-from .models import (MLP, HybridNet, make_logreg, make_rf, mlp_hidden_for, n_params,
-                     predict_proba_torch, sklearn_n_params, train_torch)
+from .models import (BACKENDS, MLP, HybridNet, backend_suffix, make_logreg, make_rf,
+                     mlp_hidden_for, n_params, predict_proba_torch, resolve_backend,
+                     sklearn_n_params, train_torch)
 
 RES = os.path.join(ROOT, "results")
 EPOCHS, LR, BATCH = 15, 0.05, 32
@@ -40,16 +45,17 @@ def _append(csv: str, rows: list[dict]):
     pd.DataFrame(rows).to_csv(csv, mode="a", header=not os.path.exists(csv), index=False)
 
 
-def run(exp, dataset, seed, k, L, models, epochs, save_models, log):
+def run(exp, dataset, seed, k, L, models, epochs, save_models, log, backend="qiskit"):
     os.makedirs(os.path.join(RES, "raw"), exist_ok=True)
     os.makedirs(os.path.join(RES, "history"), exist_ok=True)
     os.makedirs(os.path.join(RES, "models"), exist_ok=True)
-    stem = f"{exp}_{dataset}_k{k}_L{L}_s{seed}"
+    sfx = backend_suffix(backend)
+    stem = f"{exp}_{dataset}_k{k}_L{L}_s{seed}{sfx}"
     csv = os.path.join(RES, "raw", f"{stem}.csv")
     done = _done(csv)
     X, y, _ = load_dataset(dataset)
     log(f"=== {exp} | {dataset}: n={len(y)}, defectuosos={y.mean():.1%} | "
-        f"seed={seed} k={k} L={L} epocas={epochs} | modelos={models}")
+        f"seed={seed} k={k} L={L} epocas={epochs} | modelos={models} | backend={backend}")
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
     for fold, (tr, te) in enumerate(skf.split(X, y)):
         fd = preprocess_fold(X, tr, te, k, seed)
@@ -62,7 +68,7 @@ def run(exp, dataset, seed, k, L, models, epochs, save_models, log):
             np.random.seed(fseed)
             t0 = time.time()
             if name in ("H", "H-noEnt"):
-                model = HybridNet(k, L, entanglement=(name == "H"), seed=fseed)
+                model = HybridNet(k, L, entanglement=(name == "H"), seed=fseed, backend=backend)
                 log(f"  [{dataset} s{seed} f{fold}] {name}: {n_params(model)} parametros")
                 hist = train_torch(model, fd.Qtr, y[tr], epochs=epochs, lr=LR, batch=BATCH,
                                    seed=fseed, log=log)
@@ -101,7 +107,7 @@ def run(exp, dataset, seed, k, L, models, epochs, save_models, log):
 
             # se guardan los modelos hibridos para la evaluacion con ruido / hardware
             if save_models and name == "H":
-                tag = f"{dataset}_k{k}_L{L}_s{seed}_f{fold}"
+                tag = f"{dataset}_k{k}_L{L}_s{seed}_f{fold}{sfx}"
                 torch.save(model.state_dict(), os.path.join(RES, "models", f"{tag}.pt"))
                 with open(os.path.join(RES, "models", f"{tag}_prep.pkl"), "wb") as fh:
                     pickle.dump(dict(scaler=fd.scaler, pca=fd.pca, minmax=fd.minmax,
@@ -122,10 +128,13 @@ def main():
     ap.add_argument("--models", nargs="+", default=["H", "M", "LR", "RF"])
     ap.add_argument("--epochs", type=int, default=EPOCHS)
     ap.add_argument("--save-models", action="store_true")
+    ap.add_argument("--backend", choices=BACKENDS, default=None,
+                    help="backend cuantico (por defecto QUANTUM_BACKEND o qiskit)")
     a = ap.parse_args()
+    backend = resolve_backend(a.backend)
     os.makedirs(os.path.join(RES, "logs"), exist_ok=True)
     logf = open(os.path.join(RES, "logs", f"{a.exp}_{'-'.join(a.datasets)}_k{a.qubits}"
-                             f"_L{a.reps}_s{'-'.join(map(str, a.seeds))}.log"),
+                             f"_L{a.reps}_s{'-'.join(map(str, a.seeds))}{backend_suffix(backend)}.log"),
                 "a", encoding="utf-8")
 
     def log(msg):
@@ -135,7 +144,7 @@ def main():
 
     for ds in a.datasets:
         for s in a.seeds:
-            run(a.exp, ds, s, a.qubits, a.reps, a.models, a.epochs, a.save_models, log)
+            run(a.exp, ds, s, a.qubits, a.reps, a.models, a.epochs, a.save_models, log, backend)
     log("FIN")
 
 

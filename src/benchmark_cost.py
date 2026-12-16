@@ -16,8 +16,8 @@ import torch
 from sklearn.model_selection import StratifiedKFold
 
 from .data import ROOT, load_dataset, preprocess_fold
-from .models import (MLP, HybridNet, make_logreg, make_rf, mlp_hidden_for, n_params,
-                     predict_proba_torch, sklearn_n_params, train_torch)
+from .models import (MLP, HybridNet, backend_suffix, make_logreg, make_rf, mlp_hidden_for,
+                     n_params, predict_proba_torch, sklearn_n_params, train_torch)
 
 EPOCHS_FULL, EPOCHS_H = 15, 2
 CONFIGS = [("CM1", 4, 2), ("PC1", 4, 2), ("KC1", 4, 2),
@@ -61,7 +61,7 @@ def main():
                              secs_per_batch=per_epoch / n_batches if m in ("H", "H-noEnt", "M") else np.nan,
                              train_secs_15ep=train, infer_secs_per100=inf / len(te) * 100))
             print(rows[-1], flush=True)
-    out = os.path.join(ROOT, "results", "tables", "cost_clean.csv")
+    out = os.path.join(ROOT, "results", "tables", f"cost_clean{backend_suffix()}.csv")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     pd.DataFrame(rows).to_csv(out, index=False)
     print("->", out)

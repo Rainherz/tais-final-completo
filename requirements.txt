@@ -4,6 +4,9 @@ qiskit==2.6.3
 qiskit-machine-learning==0.9.1
 qiskit-aer==0.18.4
 qiskit-ibm-runtime==0.52.1
+# backend alternativo (QUANTUM_BACKEND=cirq) y comparacion de frameworks
+cirq-core==1.8.0
+sympy==1.14.0
 torch==2.15.0
 numpy==2.4.6
 scipy==1.17.1

@@ -3,6 +3,7 @@
   python run_all.py            # entrena todo (3 procesos en paralelo), evalua y genera figuras
   python run_all.py --jobs 4   # limita la cantidad de procesos simultaneos
   python run_all.py --only-eval
+  python run_all.py --backend cirq   # mismo experimento con Cirq (archivos *_cirq, ver README)
 
 Cada trabajo guarda sus folds en results/raw/ a medida que termina; si se corta,
 volver a ejecutar el comando reanuda desde el ultimo fold guardado.
@@ -47,7 +48,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--only-eval", action="store_true")
+    ap.add_argument("--backend", choices=("qiskit", "cirq"),
+                    default=os.environ.get("QUANTUM_BACKEND", "qiskit").lower(),
+                    help="backend cuantico (por defecto QUANTUM_BACKEND o qiskit)")
     a = ap.parse_args()
+    ENV["QUANTUM_BACKEND"] = a.backend     # lo heredan src.train y src.benchmark_cost
+    print(f"backend cuantico: {ENV['QUANTUM_BACKEND']}", flush=True)
     if not a.only_eval:
         with ThreadPoolExecutor(a.jobs) as ex:
             list(ex.map(run, JOBS))

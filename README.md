@@ -14,6 +14,8 @@ ejecución de inferencia en un procesador real de IBM Quantum.
 src/
   data.py        carga de los .arff y preprocesamiento por fold (sin fuga de datos)
   models.py      circuito, EstimatorQNN + TorchConnector, MLP, LR, RF, bucle de entrenamiento
+  qnn_cirq.py    backend Cirq de la capa cuántica (QUANTUM_BACKEND=cirq)
+  compare_frameworks.py  comparación Qiskit + PyTorch vs Cirq (equivalencia, costo, LOC)
   train.py       validación cruzada de 5 folds; guarda cada fold en CSV (reanudable)
   evaluate.py    métricas, tablas, Wilcoxon + delta de Cliff, figuras
   figures.py     figura del pipeline y del circuito
@@ -62,6 +64,32 @@ La ejecución en hardware usa la cuenta guardada localmente con
 **La API key nunca se escribe en el código ni en este repositorio.** El job usado en el
 artículo fue `dcejt7dorb1c738u1q30` en `ibm_fez` (12/12/2026, 50 muestras, 1 024 shots,
 17 s de QPU).
+
+### Backend cuántico: Qiskit o Cirq
+
+La capa cuántica puede ejecutarse con Qiskit (por defecto, la de todos los resultados
+publicados) o con Cirq (`src/qnn_cirq.py`, adaptado del port de Franks Vilca,
+`FranksVilca/LA2_TAIS_HITO3`). Se elige con la variable `QUANTUM_BACKEND` o con `--backend`:
+
+```bash
+python run_all.py                          # Qiskit (igual que antes)
+python run_all.py --backend cirq           # o: QUANTUM_BACKEND=cirq python run_all.py
+python -m src.train --exp main --datasets CM1 --backend cirq
+python -m src.compare_frameworks           # tablas results/tables/framework_comparison.{csv,md}
+python -m src.compare_frameworks --quick   # versión corta
+```
+
+- Con Cirq los archivos llevan el sufijo `_cirq` (`results/raw`, `history`, `models`, `logs`,
+  `cost_clean_cirq.csv`); los nombres de Qiskit no cambian y `src.evaluate` solo lee los de
+  Qiskit. La comparación de MCC/F1 entre backends aparece en `framework_comparison.md` cuando
+  existen ambas corridas `main`.
+- Ambos backends dan el mismo valor esperado y el mismo gradiente (diferencia ~1e-15 con
+  precisión 0), con el mismo ruido de precisión 1/64 solo en la pasada hacia adelante. Los
+  checkpoints `results/models/*.pt` cargan con cualquiera de los dos.
+- Cirq no tiene un equivalente de FakeFez ni acceso a `ibm_fez`: `src.noise_hw` sigue siendo
+  solo Qiskit.
+- El esfuerzo por tarea de cada framework se registra en `annex/esfuerzo_frameworks.md`.
+- Tests: `python -m pytest tests/`.
 
 ### Web de demostración
 

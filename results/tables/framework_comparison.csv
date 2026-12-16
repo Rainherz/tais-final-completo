@@ -1,0 +1,26 @@
+seccion,metrica,qiskit,cirq
+equivalencia,"max_abs_diff_expectation (k=4 L=2, n=200)",ref,8.88e-16
+equivalencia,"max_abs_diff_gradient (k=4 L=2, n=200)",ref,7.77e-16
+equivalencia,"max_abs_diff_expectation (k=4 L=1, n=200)",ref,8.88e-16
+equivalencia,"max_abs_diff_gradient (k=4 L=1, n=200)",ref,7.77e-16
+equivalencia,"max_abs_diff_expectation (k=6 L=2, n=200)",ref,1.22e-15
+equivalencia,"max_abs_diff_gradient (k=6 L=2, n=200)",ref,9.99e-16
+equivalencia,"max_abs_diff_expectation (k=6 L=1, n=200)",ref,1.11e-15
+equivalencia,"max_abs_diff_gradient (k=6 L=1, n=200)",ref,1.11e-15
+equivalencia,"max_abs_diff_expectation (k=4 L=2 sin entrelaz., n=200)",ref,9.99e-16
+equivalencia,"max_abs_diff_gradient (k=4 L=2 sin entrelaz., n=200)",ref,1.19e-15
+costo,ms_mediana_forward_backward_lote32 (k=4 L=2),1078.8,41.0
+costo,ms_mediana cirq por muestra (port original),-,2891.0
+codigo,LOC capa cuantica (sin comentarios/docstrings),32,79
+validacion cruzada H,MCC CM1,pendiente: correr run_all con QUANTUM_BACKEND=cirq,pendiente: correr run_all con QUANTUM_BACKEND=cirq
+validacion cruzada H,F1 CM1,pendiente: correr run_all con QUANTUM_BACKEND=cirq,pendiente: correr run_all con QUANTUM_BACKEND=cirq
+validacion cruzada H,MCC PC1,pendiente: correr run_all con QUANTUM_BACKEND=cirq,pendiente: correr run_all con QUANTUM_BACKEND=cirq
+validacion cruzada H,F1 PC1,pendiente: correr run_all con QUANTUM_BACKEND=cirq,pendiente: correr run_all con QUANTUM_BACKEND=cirq
+validacion cruzada H,MCC KC1,pendiente: correr run_all con QUANTUM_BACKEND=cirq,pendiente: correr run_all con QUANTUM_BACKEND=cirq
+validacion cruzada H,F1 KC1,pendiente: correr run_all con QUANTUM_BACKEND=cirq,pendiente: correr run_all con QUANTUM_BACKEND=cirq
+cualitativo,Circuito y ansatz,real_amplitudes de la biblioteca (reverse_linear),ansatz RY + CNOT escrito a mano (Moment / CNOT) con simbolos sympy
+cualitativo,QNN y gradiente,EstimatorQNN + ParamShiftEstimatorGradient (incluidos),CirqQNN propio: lote por cirq.unitary y parameter shift escrito a mano
+cualitativo,Integracion con PyTorch,TorchConnector (incluido),puente autograd propio (torch.autograd.Function + CirqConnector)
+cualitativo,Ruido de precision,precision de StatevectorEstimator (1/64 por defecto),"ruido gaussiano reproducido a mano, con semilla"
+cualitativo,Ruido calibrado / hardware,FakeFez (qiskit-ibm-runtime) e ibm_fez via IBM Runtime,sin backend falso calibrado equivalente; hardware Google de acceso restringido
+cualitativo,Checkpoints,state_dict nativo (weight y _weights),mismas claves para cargar los .pt de Qiskit

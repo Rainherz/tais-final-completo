@@ -43,13 +43,19 @@ def cliffs_magnitude(d: float) -> str:   # umbrales de Romano et al. (2006)
     return "despreciable" if d < 0.147 else "pequeño" if d < 0.33 else "mediano" if d < 0.474 else "grande"
 
 
+def _qiskit_files(sub: str, prefix: str) -> list[str]:
+    # las corridas con QUANTUM_BACKEND=cirq (*_cirq.csv) se comparan en src.compare_frameworks
+    return [f for f in glob.glob(os.path.join(RES, sub, f"{prefix}_*.csv"))
+            if not f.endswith("_cirq.csv")]
+
+
 def load_raw(prefix: str) -> pd.DataFrame:
-    files = glob.glob(os.path.join(RES, "raw", f"{prefix}_*.csv"))
+    files = _qiskit_files("raw", prefix)
     return pd.concat([pd.read_csv(f) for f in files], ignore_index=True) if files else pd.DataFrame()
 
 
 def load_hist(prefix: str) -> pd.DataFrame:
-    files = glob.glob(os.path.join(RES, "history", f"{prefix}_*.csv"))
+    files = _qiskit_files("history", prefix)
     return pd.concat([pd.read_csv(f) for f in files], ignore_index=True) if files else pd.DataFrame()
 
 

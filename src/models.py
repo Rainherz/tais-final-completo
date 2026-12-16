@@ -2,6 +2,7 @@
 
 H  : hibrido Qiskit -> codificacion por angulos (RY) + ansatz real_amplitudes
      + <Z> del qubit 0 (EstimatorQNN) -> TorchConnector -> Linear(1,1) -> sigmoide
+     (con QUANTUM_BACKEND=cirq la capa cuantica usa Cirq, ver src/qnn_cirq.py)
 M  : MLP clasico en PyTorch con la MISMA perdida ponderada y optimizador
 LR : regresion logistica (class_weight="balanced") sobre PCA-k
 RF : Random Forest (300 arboles, class_weight="balanced") con todas las metricas
@@ -9,20 +10,13 @@ H-noEnt : hibrido sin entrelazamiento (solo capas de RY), para la ablacion
 """
 from __future__ import annotations
 
+import os
 import time
 import warnings
 
 import numpy as np
 import torch
 from torch import nn
-from qiskit import QuantumCircuit
-from qiskit.circuit import ParameterVector
-from qiskit.circuit.library import real_amplitudes
-from qiskit.primitives import StatevectorEstimator
-from qiskit.quantum_info import SparsePauliOp
-from qiskit_machine_learning.connectors import TorchConnector
-from qiskit_machine_learning.gradients import ParamShiftEstimatorGradient
-from qiskit_machine_learning.neural_networks import EstimatorQNN
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 
@@ -31,10 +25,35 @@ torch.set_num_threads(1)   # varios procesos en paralelo; cada uno usa 1 hilo
 
 
 # --------------------------------------------------------------------------- #
-# Circuito cuantico
+# Backend cuantico: qiskit (por defecto) o cirq. Los imports son perezosos para que
+# cada backend funcione sin tener instalado el otro.
+# --------------------------------------------------------------------------- #
+BACKENDS = ("qiskit", "cirq")
+
+
+def resolve_backend(backend: str | None = None) -> str:
+    """Argumento explicito > variable de entorno QUANTUM_BACKEND > "qiskit"."""
+    b = (backend or os.environ.get("QUANTUM_BACKEND") or "qiskit").strip().lower()
+    if b not in BACKENDS:
+        raise ValueError(f"backend cuantico desconocido: {b!r} (opciones: {BACKENDS})")
+    return b
+
+
+def backend_suffix(backend: str | None = None) -> str:
+    """Sufijo de archivos de resultados: vacio para qiskit (nombres originales), "_cirq"."""
+    b = resolve_backend(backend)
+    return "" if b == "qiskit" else f"_{b}"
+
+
+# --------------------------------------------------------------------------- #
+# Circuito cuantico (Qiskit)
 # --------------------------------------------------------------------------- #
 def build_circuit(n_qubits: int, reps: int, entanglement: bool = True):
     """Devuelve (circuito, parametros de entrada, parametros entrenables, observable)."""
+    from qiskit import QuantumCircuit
+    from qiskit.circuit import ParameterVector
+    from qiskit.circuit.library import real_amplitudes
+    from qiskit.quantum_info import SparsePauliOp
     x = ParameterVector("x", n_qubits)
     qc = QuantumCircuit(n_qubits)
     for i in range(n_qubits):          # codificacion por angulos: una RY por caracteristica
@@ -64,7 +83,21 @@ TRAIN_PRECISION = 0.015625
 
 
 def build_qnn(n_qubits: int, reps: int, entanglement: bool = True,
-              precision: float = TRAIN_PRECISION) -> EstimatorQNN:
+              precision: float = TRAIN_PRECISION, backend: str | None = None,
+              seed: int | None = None):
+    """EstimatorQNN (qiskit) o CirqQNN (cirq). `seed` solo fija el ruido de Cirq; el de
+    StatevectorEstimator queda sin semilla, como en los experimentos originales."""
+    if resolve_backend(backend) == "cirq":
+        from .qnn_cirq import CirqQNN
+        return CirqQNN(n_qubits, reps, entanglement, precision=precision, seed=seed)
+    return build_qnn_qiskit(n_qubits, reps, entanglement, precision)
+
+
+def build_qnn_qiskit(n_qubits: int, reps: int, entanglement: bool = True,
+                     precision: float = TRAIN_PRECISION):
+    from qiskit.primitives import StatevectorEstimator
+    from qiskit_machine_learning.gradients import ParamShiftEstimatorGradient
+    from qiskit_machine_learning.neural_networks import EstimatorQNN
     qc, xin, w, obs = build_circuit(n_qubits, reps, entanglement)
     est = StatevectorEstimator()                       # simulacion de vector de estado
     return EstimatorQNN(circuit=qc, estimator=est, observables=obs,
@@ -73,15 +106,20 @@ def build_qnn(n_qubits: int, reps: int, entanglement: bool = True,
 
 
 class HybridNet(nn.Module):
-    """Capa cuantica (TorchConnector) seguida de una capa lineal clasica 1->1."""
+    """Capa cuantica (TorchConnector o CirqConnector) seguida de una capa lineal 1->1."""
 
     def __init__(self, n_qubits: int, reps: int, entanglement: bool, seed: int,
-                 precision: float = TRAIN_PRECISION):
+                 precision: float = TRAIN_PRECISION, backend: str | None = None):
         super().__init__()
+        self.backend = resolve_backend(backend)
         rng = np.random.default_rng(seed)
-        self.qnn = build_qnn(n_qubits, reps, entanglement, precision)
+        self.qnn = build_qnn(n_qubits, reps, entanglement, precision, self.backend, seed)
         init = rng.normal(0.0, 0.1, self.qnn.num_weights)   # pesos cuanticos pequenos
-        self.quantum = TorchConnector(self.qnn, initial_weights=init)
+        if self.backend == "cirq":
+            from .qnn_cirq import CirqConnector as Connector
+        else:
+            from qiskit_machine_learning.connectors import TorchConnector as Connector
+        self.quantum = Connector(self.qnn, initial_weights=init)
         self.head = nn.Linear(1, 1)
         with torch.no_grad():
             self.head.weight.fill_(1.0)
