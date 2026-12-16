@@ -26,7 +26,7 @@ def pfmt(p):
 
 
 def write_results(b, R):
-    from content import HOURS, RQ4
+    from content import RQ4
     main, st5, st15, abl, noise, meta, cm1 = (R[k] for k in
                                               ["main", "st5", "st15", "abl", "noise", "meta", "cm1_15"])
     g = lambda ds, m, met: main[(main.dataset == ds) & (main.model == m)][met]
@@ -43,7 +43,9 @@ def write_results(b, R):
             cell = lambda met: (f"**{ms(g(ds, m, met))}**" if np.isclose(mean(ds, m, met), best[met])
                                 else ms(g(ds, m, met)))
             rows.append([ds if m == "H" else "", NAME[m]] + [cell(x) for x in ["MCC", "F1", "AUC", "Recall", "BalAcc"]])
-    b.p(f"La {{tab:main}} resume los resultados de la validación cruzada (media ± desviación estándar de los "
+    b.p("En resumen, el híbrido rinde igual que los modelos clásicos que reciben la misma entrada, pero queda "
+        "por debajo del Random Forest, que usa todas las métricas, en dos de los tres conjuntos. "
+        f"La {{tab:main}} resume los resultados de la validación cruzada (media ± desviación estándar de los "
         "cinco folds) y la {fig:bars} los muestra gráficamente. En CM1 y PC1 los cuatro modelos tienen un "
         "MCC entre 0.1 y 0.4 y AUC entre 0.70 y 0.87, valores típicos de la SDP con métricas estáticas "
         "[@menzies2007;@lessmann2008]; la desviación entre folds es grande, del mismo orden que las "
@@ -113,41 +115,23 @@ def write_results(b, R):
         f"(δ = {s5.loc[('PC1','H vs RF')].Cliff_delta:+.2f}) y KC1 "
         f"(δ = {s5.loc[('KC1','H vs RF')].Cliff_delta:+.2f}), y favorable en CM1 "
         f"(δ = {st15m.loc['H vs RF'].Cliff_delta:+.2f}), donde el RF casi no detecta la clase minoritaria. "
-        "Los p-valores de Wilcoxon se muestran solo como referencia: en PC1 y KC1, con cinco pares, el mínimo "
-        "alcanzable es 0.0625 y la prueba no puede ser significativa ni siquiera cuando un modelo gana en "
-        "todos los folds (como el RF frente al híbrido en PC1); en CM1 los 15 pares no son independientes "
-        "[@nadeau2003].")
-    b.table("stats", "Comparaciones pareadas sobre el MCC: δ de Cliff y p de Wilcoxon (descriptivo; con "
-            "n = 5 el p mínimo es 0.0625)",
+        "Los p-valores de Wilcoxon son solo descriptivos, por las razones del protocolo de validación "
+        "(Sección IV).")
+    b.table("stats", "Comparaciones pareadas sobre el MCC: δ de Cliff y p de Wilcoxon (este último, solo descriptivo)",
             ["Dataset", "Comparación", "Mediana dif.", "p", "δ de Cliff"], srows,
             widths_cm=[1.7, 1.9, 1.5, 1.1, 2.4], font_pt=6.5)
 
-    # otras metricas en CM1 (n = 15)
-    mrows = []
-    for cmp_ in ["H vs M", "H vs LR", "H vs RF"]:
-        for met in ["F1", "AUC", "Recall"]:
-            r = st15[(st15.Comparacion == cmp_) & (st15.Metrica == met)].iloc[0]
-            mrows.append([cmp_.replace("H", "Híb.").replace(" M", " MLP").replace("LR", "RegLog")
-                          if met == "F1" else "", met, f"{r.Mediana_dif:+.3f}",
-                          pfmt(r.p_valor) + (" *" if r.p_valor < 0.05 else ""),
-                          f"{r.Cliff_delta:+.2f} ({r.Magnitud})"])
+    # otras metricas en CM1 (n = 15): el detalle esta en results/tables/wilcoxon_cm1_3seeds.csv
     sx = st15.set_index(["Comparacion", "Metrica"])
-    b.p("Para comprobar que la conclusión no depende de la métrica elegida, la {tab:metrics} repite la prueba "
-        "en CM1 (15 pares) para el F1, el AUC y el *recall*. Frente al MLP y la regresión logística los "
-        "tamaños de efecto en F1 y AUC son despreciables o pequeños. La diferencia más marcada frente al MLP "
-        f"está en el *recall* (δ = {sx.loc[('H vs M','Recall')].Cliff_delta:+.2f}, mediano; p = "
-        f"{pfmt(sx.loc[('H vs M','Recall')].p_valor)} sin corregir): con "
-        "la misma pérdida ponderada, el MLP se desplaza más hacia la clase defectuosa. Frente al Random Forest "
-        f"ocurre lo contrario: el híbrido tiene un *recall* mucho mayor (δ = "
-        f"{sx.loc[('H vs RF','Recall')].Cliff_delta:+.2f}) y un F1 mayor (p = "
-        f"{pfmt(sx.loc[('H vs RF','F1')].p_valor)}), pero un AUC algo menor, lo que confirma que la ventaja "
-        "en CM1 proviene del umbral y de la ponderación de clases y no de una mejor capacidad de ordenar los "
-        "módulos por riesgo. Con nueve comparaciones y una corrección de Holm, solo la diferencia de *recall* "
-        "frente al Random Forest conservaría p < 0.05, y aun esa debe leerse con cautela porque los pares no "
-        "son independientes; los demás valores de p son exploratorios.")
-    b.table("metrics", "δ de Cliff y Wilcoxon en CM1 (15 pares no independientes) para otras métricas (* p < 0.05 sin corregir)",
-            ["Comparación", "Métrica", "Mediana dif.", "p", "δ de Cliff"], mrows,
-            widths_cm=[1.9, 1.3, 1.6, 1.3, 2.5], font_pt=6.5)
+    b.p("Para comprobar que la conclusión no depende de la métrica, se repitió el análisis en CM1 (15 pares) con "
+        "el F1, el AUC y el *recall*; el detalle está en *results/tables/wilcoxon_cm1_3seeds.csv* del "
+        "repositorio. Frente al MLP y la regresión logística, los tamaños de efecto en F1 y AUC son "
+        "despreciables o pequeños. La diferencia más marcada frente al MLP está en el *recall* "
+        f"(δ = {sx.loc[('H vs M','Recall')].Cliff_delta:+.2f}, mediano): con la misma pérdida ponderada, el MLP "
+        "se desplaza más hacia la clase defectuosa. Frente al Random Forest, el híbrido tiene un *recall* mucho "
+        f"mayor (δ = {sx.loc[('H vs RF','Recall')].Cliff_delta:+.2f}) pero un AUC algo menor, de modo que su "
+        "ventaja en CM1 proviene del umbral y de la ponderación de clases, y no de ordenar mejor los módulos "
+        "por riesgo.")
 
     # curvas de perdida
     gap = pd.read_csv(os.path.join(ROOT, "results", "tables", "train_test_gap.csv"))
@@ -185,7 +169,9 @@ def write_results(b, R):
     tne = ccl[(ccl.dataset == "CM1") & (ccl.model == "H-noEnt")].train_secs_15ep.iloc[0]
     arows.append(["4", "2*", f"{int(ne.n_params.median())}", ms(ne.MCC), "—", "—", f"{tne:.0f}"])
     habl = allab[allab.model == "H"].groupby(["k", "L"]).MCC.mean()
-    b.p(f"La {{tab:ablation}} y la {{fig:ablation}} resumen la ablación en CM1. El MCC del híbrido varió entre "
+    b.p("En resumen, cambiar el número de qubits o de capas no mejora el desempeño de forma clara, pero sí "
+        "encarece el entrenamiento. "
+        f"La {{tab:ablation}} y la {{fig:ablation}} resumen la ablación en CM1. El MCC del híbrido varió entre "
         f"{habl.min():.2f} y {habl.max():.2f} según la configuración, un rango menor que la desviación entre "
         f"folds. Pasar de 4 a 6 qubits incorpora dos componentes principales más, pero no mejora de forma "
         f"clara al híbrido ni a los modelos clásicos con la misma entrada. El costo de entrenamiento crece "
@@ -229,7 +215,9 @@ def write_results(b, R):
                           f"{cv(ds, m, 'infer_secs_per100'):.4f}"])
     ratio = {ds: cv(ds, "H", "train_secs_15ep") / cv(ds, "M", "train_secs_15ep") for ds in DS}
     spb = c42[c42.model == "H"].secs_per_batch
-    b.p(f"La {{tab:cost}} muestra el costo medido de forma aislada, entrenando cada modelo solo en la máquina "
+    b.p("En resumen, entrenar el híbrido es mucho más lento que entrenar los modelos clásicos, porque cada "
+        "paso exige evaluar muchos circuitos. "
+        f"La {{tab:cost}} muestra el costo medido de forma aislada, entrenando cada modelo solo en la máquina "
         "sobre el primer fold (para el híbrido se midieron dos épocas y se extrapoló a 15, porque el costo por "
         "época es constante). El híbrido necesita "
         f"{cv('CM1','H','train_secs_15ep'):.0f} s en CM1, {cv('PC1','H','train_secs_15ep'):.0f} s en PC1 y "
@@ -273,7 +261,9 @@ def write_results(b, R):
             nrows.append([("Prueba (233)" if sc == full else "Subconj. (50)") if c == "exact" else "",
                           lab[c], f"{r.MCC:.3f}", f"{r.F1:.3f}", f"{r.MAE_Z:.3f}", f"{100 * r.Concordancia:.0f} %"])
     hw = meta["hardware"]
-    b.p("La {tab:noise} y la {fig:noise} muestran el efecto del ruido sobre el modelo entrenado en el primer "
+    b.p("En resumen, el ruido de los *shots* y del hardware cambia poco las predicciones de este circuito "
+        "pequeño, incluso en un procesador real. "
+        "La {tab:noise} y la {fig:noise} muestran el efecto del ruido sobre el modelo entrenado en el primer "
         "fold de KC1. Con 1 024 shots, el error absoluto medio de ⟨Z<sub>0</sub>⟩ frente al valor exacto fue "
         f"de {nz.loc[(full,'shots')].MAE_Z:.3f}, consistente con el error estadístico esperado "
         "(≈ 1/√1024 ≈ 0.03), y con el modelo de ruido de FakeFez fue de "
@@ -290,7 +280,8 @@ def write_results(b, R):
         "de compuertas (*twirling*) y corrección de errores de lectura, que la simulación ruidosa no aplica. "
         "La correlación entre los valores de ⟨Z<sub>0</sub>⟩ medidos en hardware y los exactos fue de 0.999, con "
         "un sesgo medio de apenas −0.008. La única predicción que cambió correspondía a un módulo con "
-        "probabilidad exacta de 0.503, prácticamente sobre el umbral, que en hardware pasó a 0.496. El circuito "
+        "probabilidad exacta de 0.503, prácticamente sobre el umbral, que en hardware pasó a 0.496. Para el módulo de ejemplo de la Sección IV, el procesador real midió "
+        "⟨Z<sub>0</sub>⟩ = 0.518 (0.529 en el simulador), con una probabilidad de 0.255 y la misma decisión. El circuito "
         "transpilado para ibm_fez tuvo 52 rotaciones R<sub>Z</sub>, 28 compuertas √X y 6 compuertas CZ (la "
         "compuerta nativa de dos qubits del procesador). Con un circuito tan pequeño, el ruido del hardware "
         "actual no es el factor limitante para la inferencia; sí lo sería para circuitos más anchos y "
@@ -301,39 +292,34 @@ def write_results(b, R):
     b.fig("noise", os.path.join(FIG, "fig7_noise_hw.png"),
           "Valor esperado ⟨Z<sub>0</sub>⟩ estimado frente al exacto en cada condición (la diagonal es el acuerdo perfecto).", 8.0)
 
-    trows = []
-    for c, back in [("shots", "AerSimulator ideal"), ("noisy", "Aer + ruido FakeFez"), ("hardware", "ibm_fez (QPU)")]:
-        m = meta[c]
-        ops = ", ".join(f"{v} {k.upper() if len(k) <= 2 else k}" for k, v in m["ops"].items())
-        trows.append([back, f"{m['depth']}", ops, f"{m['secs']:.1f}"])
-    b.p("La {tab:transp} resume el circuito efectivamente ejecutado en cada condición. En el simulador ideal el "
-        f"circuito conserva sus compuertas lógicas (profundidad {meta['shots']['depth']}); al transpilarlo para "
-        "las compuertas nativas de IBM Heron, cada R<sub>Y</sub> se descompone en rotaciones R<sub>Z</sub> y "
-        "√X y cada CNOT en una CZ con rotaciones de un qubit, de modo que la profundidad pasa a "
-        f"{meta['hardware']['depth']}. Las seis compuertas de dos qubits son la principal fuente de error, y su "
-        "número crece con L·(k − 1): con k = 6 y L = 2 serían diez, y con conectividad limitada el "
-        "transpilador podría agregar intercambios (SWAP) adicionales. El tiempo de reloj del job en hardware "
-        f"({meta['hardware']['secs']:.0f} s, medido desde el envío hasta recibir el resultado) incluye la "
-        "espera en cola, la ejecución de las variantes aleatorizadas del *twirling* y la transferencia de "
-        "resultados, de los cuales 17 s fueron de uso de QPU; la simulación exacta de las mismas 50 muestras "
-        "tarda milisegundos.")
-    b.table("transp", "Circuito ejecutado por condición (KC1, fold 0): profundidad, compuertas y tiempo de reloj del job",
-            ["Condición", "Prof.", "Compuertas", "Tiempo (s)"], trows,
-            widths_cm=[2.4, 1.0, 2.6, 1.4], font_pt=6.5)
+    meta_h = meta["hardware"]
+    b.p("El circuito efectivamente ejecutado y el tiempo de cada condición están en "
+        "*results/noise_hw/meta_KC1_k4_L2_s42_f0.json*. Al transpilar a las compuertas nativas de IBM Heron, "
+        "cada R<sub>Y</sub> se descompone en rotaciones R<sub>Z</sub> y √X y cada CNOT en una CZ, y la "
+        f"profundidad pasa de {meta['shots']['depth']} a {meta_h['depth']}. Las seis compuertas CZ son la "
+        "principal fuente de error, y su número crece con L·(k − 1). El job en hardware tardó "
+        f"{meta_h['secs']:.0f} s de reloj, de los cuales 17 s fueron de QPU; el resto incluye la espera en cola, "
+        "las variantes aleatorizadas del *twirling* y la transferencia de resultados.")
 
     # ----- Qiskit vs Cirq (RQ4) ---------------------------------------------
     b.h2("Qiskit frente a Cirq (RQ4)")
     cv = RQ4["cv_cirq"]
-    b.p("La {tab:fw} resume la comparación objetiva entre ambas implementaciones. Con los mismos pesos, el "
-        f"valor esperado ⟨Z<sub>0</sub>⟩ y su gradiente difirieron como máximo en {RQ4['max_dz']} sobre "
+    qh = main[main.model == "H"]
+    qms = lambda ds, met: ms(qh[qh.dataset == ds][met])
+    b.p("En resumen, Cirq reproduce el mismo modelo y el mismo desempeño que Qiskit, pero exige más código "
+        "escrito a mano. La {tab:fw} resume la comparación objetiva entre ambas implementaciones. Con los mismos "
+        f"pesos, el valor esperado ⟨Z<sub>0</sub>⟩ y su gradiente difirieron como máximo en {RQ4['max_dz']} sobre "
         f"{RQ4['n_inputs']} entradas aleatorias y {RQ4['n_configs']} configuraciones (k = 4 y 6, L = 1 y 2, y "
         "la variante sin entrelazamiento), es decir, en el orden del redondeo de doble precisión: los dos "
-        "circuitos son el mismo modelo y las diferencias entre frameworks son de ingeniería, no de desempeño. "
-        + ("La validación cruzada completa con el backend de Cirq bajo el mismo protocolo está pendiente; "
-           "como verificación preliminar, la migración inicial entrenada en CM1 con diez épocas obtuvo un MCC "
-           f"de {RQ4['cirq_cm1']}, dentro de la dispersión del híbrido en Qiskit "
-           f"({ms(main[(main.dataset == 'CM1') & (main.model == 'H')].MCC)} con 15 épocas)."
-           if cv is None else f"Con el backend de Cirq, la validación cruzada dio un MCC de {cv}."))
+        "circuitos son el mismo modelo y las diferencias entre frameworks son de ingeniería, no de desempeño.")
+    b.p("La validación cruzada del híbrido con el backend de Cirq, con el mismo protocolo (cinco folds, "
+        f"semilla 42), dio un MCC de {cv['CM1']['MCC']} en CM1, {cv['PC1']['MCC']} en PC1 y {cv['KC1']['MCC']} en "
+        f"KC1, frente a {qms('CM1','MCC')}, {qms('PC1','MCC')} y {qms('KC1','MCC')} con Qiskit. El F1 fue "
+        f"{cv['CM1']['F1']}, {cv['PC1']['F1']} y {cv['KC1']['F1']} con Cirq, frente a {qms('CM1','F1')}, "
+        f"{qms('PC1','F1')} y {qms('KC1','F1')} con Qiskit. Las diferencias entran en el ruido de precisión 1/64 "
+        "que ambos backends agregan al valor esperado: el AUC por fold es prácticamente idéntico (difiere como "
+        "máximo en 0.011). Con la evaluación por lotes, la validación cruzada con Cirq de los tres conjuntos "
+        "tardó unos 3 minutos en total.")
     b.table("fw", "Comparación objetiva de las dos implementaciones del mismo clasificador híbrido",
             ["Aspecto", "Qiskit + PyTorch", "Cirq + PyTorch"],
             [["Máx. |Δ| en ⟨Z<sub>0</sub>⟩ y gradiente", "Referencia", RQ4["max_dz"]],
@@ -345,7 +331,9 @@ def write_results(b, R):
              ["Gradiente", "ParamShiftEstimatorGradient", "Parameter shift programado"],
              ["Ruido calibrado", "FakeFez", "No disponible (canales genéricos)"],
              ["Hardware real", "IBM Quantum (plan abierto)", "Google: acceso restringido"],
-             ["MCC en validación cruzada", "{tab:main}", "pendiente" if cv is None else cv]],
+             ["MCC medio en validación cruzada (CM1 / PC1 / KC1)",
+              " / ".join(f2(qh[qh.dataset == d].MCC.mean()) for d in DS),
+              " / ".join(cv[d]["MCC"].split(" ")[0] for d in DS)]],
             widths_cm=[3.0, 2.6, 2.8], font_pt=6.3)
     b.p(f"La capa cuántica en Cirq ocupó {RQ4['loc_cirq']} líneas frente a {RQ4['loc_qiskit']} en Qiskit, "
         "más del doble: las líneas adicionales corresponden al ansatz, al puente con PyTorch, al gradiente y "
@@ -380,18 +368,10 @@ def write_results(b, R):
              ["Documentación", "Ambas buenas; Qiskit dispersa entre versiones",
               "Qiskit: ejemplos de 2022 obsoletos y valores por defecto poco visibles; Cirq: sin guía para PyTorch"]],
             widths_cm=[1.9, 2.9, 3.6], font_pt=6.2)
-    hrows = [[st, "pendiente" if q is None else f"{q:g}", "pendiente" if c is None else f"{c:g}"]
-             for st, q, c in HOURS]
-    pend = any(q is None or c is None for _, q, c in HOURS)
     b.p("El capítulo de referencia cuantifica el esfuerzo en horas de implementación por etapa (sus Tablas "
-        "15.1–15.3). La {tab:hours} adopta ese formato para este trabajo. "
-        + ("Las horas se están consolidando a partir del registro del equipo (anexo de esfuerzo) y se "
-           "marcan como pendientes; "
-           "no se estiman aquí para no introducir cifras sin respaldo." if pend else
-           "Las horas provienen del registro del equipo y, como en el capítulo, son estimaciones de una "
-           "implementación inicial."))
-    b.table("hours", "Horas de implementación por etapa, en el formato de las Tablas 15.1–15.3 del capítulo 15",
-            ["Etapa", "Qiskit (h)", "Cirq (h)"], hrows, widths_cm=[4.4, 1.9, 1.9], font_pt=6.5)
+        "15.1–15.3). El equipo no registró horas de forma sistemática, por lo que aquí el esfuerzo se describe "
+        "con medidas objetivas (líneas de código, tiempo y piezas escritas a mano) y con la bitácora del anexo 6, "
+        "en lugar de las horas estimadas del capítulo.")
 
     # ======================= VI. DISCUSION ===================================
     b.h1("Discusión")
@@ -457,15 +437,14 @@ def write_results(b, R):
         "frameworks maduros y que los cambios entre versiones de Qiskit pueden ser un obstáculo para los "
         "recién llegados [@ferreira2022]. Cuatro años después la integración es más limpia: "
         "*TorchConnector* permite tratar el circuito como un módulo más y reutilizar el bucle de entrenamiento "
-        "de PyTorch. Sin embargo, se registraron problemas que coinciden con el estudio de bugs de Zhao *et "
-        "al.* [@zhao2023bugs]: (i) el código de 2022 ya no funciona por la migración a los primitivos V2 y el "
-        "reemplazo de clases por funciones; (ii) *EstimatorQNN* pasa por defecto una precisión de 1/64 al "
-        "estimador, de modo que el simulador “exacto” agrega ruido a la pasada hacia adelante sin que la "
-        "documentación lo destaque (el gradiente sí es exacto); (iii) el modo local de Qiskit Runtime falló al "
-        "construir la mitigación para compuertas R<sub>Y</sub> parametrizadas y no permite ensayar la ruta de "
-        "hardware sin simular el dispositivo completo; y (iv) el costo de *parameter shift* obligó a recortar "
-        "épocas, semillas y ablación, y la ejecución en paralelo agotó la memoria del equipo. Los "
-        "simuladores que diferencian por simulación (adjunta o retropropagación) evitarían buena parte de ese "
+        "de PyTorch. Sin embargo, se registraron cuatro problemas, que coinciden con el estudio de bugs de Zhao *et "
+        "al.* [@zhao2023bugs]:")
+    b.bullets([
+        "El código de 2022 ya no funciona por la migración a los primitivos V2 y el reemplazo de clases por funciones.",
+        "*EstimatorQNN* pasa por defecto una precisión de 1/64 al estimador, de modo que el simulador “exacto” agrega ruido a la pasada hacia adelante sin que la documentación lo destaque (el gradiente sí es exacto).",
+        "El modo local de Qiskit Runtime falló al construir la mitigación para compuertas R<sub>Y</sub> parametrizadas y no permite ensayar la ruta de hardware sin simular el dispositivo completo.",
+        "El costo de *parameter shift* obligó a recortar épocas, semillas y ablación, y la ejecución en paralelo agotó la memoria del equipo."])
+    b.p("Los simuladores que diferencian por simulación (adjunta o retropropagación) evitarían buena parte de ese "
         "costo, pero no sirven en hardware. La {tab:rq4} resume las dificultades y el anexo 6 contiene la "
         "bitácora completa.")
     b.table("rq4", "Principales dificultades de ingeniería encontradas (RQ4)",
@@ -493,11 +472,11 @@ def write_results(b, R):
     # ======================= VII. AMENAZAS ===================================
     b.h1("Amenazas a la validez")
     b.p("*Validez de conclusión.* Es la amenaza principal. Con una sola semilla en PC1 y KC1 hay cinco pares "
-        "por comparación, y la prueba de Wilcoxon no puede alcanzar p < 0.05 con ese tamaño; en CM1 las tres "
-        "semillas dan 15 pares que comparten datos de entrenamiento y no son independientes [@nadeau2003]. "
-        "Por eso las conclusiones se apoyan en tamaños de efecto y en la consistencia entre conjuntos, y no "
-        "se afirma ninguna diferencia significativa. La desviación entre folds es del mismo orden que las "
-        "diferencias entre modelos. La evaluación en hardware usó 50 muestras de un solo fold y un solo job.")
+        "por comparación y en CM1 hay 15 pares que no son independientes; la prueba de Wilcoxon es, por tanto, "
+        "solo descriptiva (véase el protocolo de validación, Sección IV). Por eso las conclusiones se apoyan en "
+        "tamaños de efecto y en la consistencia entre conjuntos, y no se afirma ninguna diferencia "
+        "significativa. La desviación entre folds es del mismo orden que las diferencias entre modelos. La "
+        "evaluación en hardware usó 50 muestras de un solo fold y un solo job.")
     b.p("*Validez interna.* El híbrido y el MLP comparten pérdida, optimizador, épocas y entrada, pero los "
         "hiperparámetros no se optimizaron por modelo; 15 épocas podrían favorecer al MLP, que converge antes, "
         "y la evolución del gradiente sugiere que la tasa de 0.05 es alta para el híbrido. La comparación entre "
@@ -510,8 +489,7 @@ def write_results(b, R):
         "del esfuerzo, los criterios del capítulo 15 son juicios cualitativos del propio equipo y la "
         "comparación de tiempos depende de cómo se implementó cada versión (la de Cirq por lotes es una "
         "optimización propia, no del framework) y se midió con un solo hilo en una sola máquina. No se usó "
-        "TensorFlow Quantum, la validación cruzada con el backend de Cirq y las horas por etapa están "
-        "pendientes.")
+        "TensorFlow Quantum, y las horas de trabajo no se registraron de forma sistemática.")
     b.p("*Validez externa.* Se usaron tres conjuntos NASA de proyectos en C y C++ con métricas estáticas, "
         "depurados según Shepperd *et al.* [@shepperd2013]; los resultados pueden no generalizarse a métricas "
         "de proceso, a la predicción por *commit* ni a código actual. La demostración con funciones C/C++ "
@@ -532,18 +510,18 @@ def write_results(b, R):
         "hoy un clasificador cuántico variacional de este tamaño es técnicamente viable para la SDP, pero no "
         "ofrece una ventaja práctica: un ingeniero de calidad obtiene lo mismo, o algo mejor, con modelos "
         "clásicos que se entrenan en milisegundos. En cuanto a la ingeniería, el mismo modelo en Cirq fue "
-        "numéricamente equivalente, pero su capa cuántica fue más del doble de larga y, sin TensorFlow "
+        "numéricamente equivalente y obtuvo el mismo desempeño en validación cruzada, pero su capa cuántica fue más del doble de larga y, sin TensorFlow "
         "Quantum, más costosa de integrar con PyTorch; su ventaja de tiempo dependió de una optimización "
         "manual. Para un equipo que trabaja con PyTorch y necesita hardware accesible, Qiskit "
         "fue la opción más práctica, en línea con lo que el capítulo de referencia anticipaba para los "
         "usuarios de PyTorch.")
-    b.p("Como trabajo futuro se propone: (i) evaluar codificaciones con re-carga de datos y más qubits, "
-        "con gradientes por simulación adjunta para reducir el costo; (ii) comparar kernels cuánticos (QSVC) "
-        "bajo el mismo protocolo, dado que la literatura los señala como la técnica más prometedora "
-        "[@havlicek2019;@nadim2024]; (iii) repetir la validación cruzada (por ejemplo, 10 × 10) y aplicar la "
-        "prueba t corregida de Nadeau y Bengio para obtener inferencias válidas [@nadeau2003]; (iv) completar "
-        "la comparación de frameworks con la validación cruzada en Cirq, con TensorFlow Quantum y con las "
-        "horas por etapa; (v) validar la demostración con código moderno etiquetado; y (vi) entrenar o "
-        "ajustar finamente en hardware con mitigación de errores cuando la cuota lo permita.")
+    b.p("Como trabajo futuro se propone:")
+    b.bullets([
+        "Evaluar codificaciones con re-carga de datos y más qubits, con gradientes por simulación adjunta para reducir el costo.",
+        "Comparar kernels cuánticos (QSVC) bajo el mismo protocolo, dado que la literatura los señala como la técnica más prometedora [@havlicek2019;@nadim2024].",
+        "Repetir la validación cruzada (por ejemplo, 10 × 10) y aplicar la prueba t corregida de Nadeau y Bengio para obtener inferencias válidas [@nadeau2003].",
+        "Completar la comparación de frameworks con TensorFlow Quantum.",
+        "Validar la demostración con código moderno etiquetado.",
+        "Entrenar o ajustar finamente en hardware con mitigación de errores cuando la cuota lo permita."])
 
     b.references()
