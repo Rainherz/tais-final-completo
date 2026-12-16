@@ -8,7 +8,7 @@
 | Fecha y hora de envío | 12/12/2026 07:31:25 (UTC−5, hora de Perú) |
 | Estado | DONE |
 | Uso de QPU | 17 s (0.2755 unidades de recurso) |
-| Tiempo total (envío → resultado) | ~25 s, sin cola |
+| Tiempo total (envío → resultado) | 23 s según IBM Quantum Platform, sin cola |
 | Circuito | 4 qubits lógicos, codificación R<sub>Y</sub> + `real_amplitudes` (L = 2), observable Z sobre el qubit 0, transpilado con `optimization_level=1` |
 | Muestras | 50 módulos de prueba de KC1 (fold 0), submuestra estratificada (17 defectuosos) |
 | Shots | 1 024 por muestra |
@@ -27,11 +27,11 @@ Archivos:
 - `results/noise_hw/per_sample_KC1_k4_L2_s42_f0.csv` — ⟨Z⟩ y probabilidad por muestra en cada condición.
 - `results/noise_hw/noise_hw.log` — registro de la ejecución.
 
-## Captura de pantalla
-
-**Pendiente (la debe tomar el grupo):** entrar a https://quantum.cloud.ibm.com/workloads, buscar el
-job `dcejt7dorb1c738u1q30` y guardar la captura como `annex/ibm_job_captura.png`. El agente no
-tiene acceso a la sesión web de la cuenta.
+## Capturas de pantalla
+Tomadas por James Cordova en https://quantum.cloud.ibm.com/workloads:
+- `annex/ibm_job_detalle.png` — detalle del job (usuario, backend, fecha, 17 s de QPU, 0.28 RUs).
+- `annex/ibm_job_resultados.png` — resultados devueltos por el procesador.
+- `annex/ibm_job_circuito.png` — circuito transpilado a las compuertas nativas (RZ, √X, CZ).
 
 ## Seguridad
 La API key está guardada solo en la máquina local (`~/.qiskit/qiskit-ibm.json`, mediante
