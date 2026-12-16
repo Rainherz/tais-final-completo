@@ -13,7 +13,7 @@ ROOT = os.path.join(HERE, "snapshot")
 FIG = os.path.join(ROOT, "figures")
 RES = os.path.join(ROOT, "results")
 
-FIG_ORDER = ["pipeline", "circuit", "demo", "bars", "folds", "loss", "ablation", "qgrad", "noise"]
+FIG_ORDER = ["pipeline", "circuit", "demo", "bars", "bars_f1", "folds", "loss", "ablation", "qgrad", "noise"]
 TAB_ORDER = ["lit", "practices", "data", "hyper", "codemetrics", "main", "stats", "ablation", "cost",
              "noise", "fw", "criteria", "rq4"]
 
@@ -95,11 +95,11 @@ def build(b):
     aff = ["Escuela Profesional de Ingeniería de Sistemas",
            "Facultad de Ingeniería de Producción y Servicios",
            "Universidad Nacional de San Agustín de Arequipa",
-           "Arequipa, Perú", "[correo]"]
-    b.authors([("James Seus Cordova Sellerico", aff),
-               ("Ivan Rodrigo Huayhua Mayta", aff),
-               ("Cristian Roberto Salhua Apfata", aff),
-               ("Frank’s Javier Vilca Quispe", aff)])
+           "Arequipa, Perú"]
+    b.authors([("James Seus Cordova Sellerico", aff + ["jcordovas@unsa.edu.pe"]),
+               ("Ivan Rodrigo Huayhua Mayta", aff + ["ihuayhuam@unsa.edu.pe"]),
+               ("Cristian Roberto Salhua Apfata", aff + ["csalhuaa@unsa.edu.pe"]),
+               ("Frank’s Javier Vilca Quispe", aff + ["fvilcaqui@unsa.edu.pe"])])
 
     h = lambda ds, m, met: M(main, ds, m, met)
     b.abstract(
@@ -128,7 +128,7 @@ def build(b):
     b.h1("Introducción")
     b.p("Corregir un defecto cuesta más cuanto más tarde se descubre en el ciclo de vida, y los recursos de "
         "aseguramiento de la calidad nunca alcanzan para revisar todo el código con la misma profundidad. "
-        "La predicción de defectos de software (*software defect prediction*, SDP) aborda este problema con "
+        "\nLa predicción de defectos de software (*software defect prediction*, SDP) aborda este problema con "
         "modelos que estiman, a partir de métricas del código, qué módulos tienen más probabilidad de contener "
         "fallos, de modo que las pruebas y las revisiones se concentren en ellos [@menzies2007]. "
         "Después de dos décadas de estudios, se sabe que muchos clasificadores obtienen resultados parecidos y "
@@ -136,11 +136,11 @@ def build(b):
     b.p("La idea de computar con sistemas cuánticos se remonta a Feynman, quien argumentó que simular de "
         "forma eficiente la física cuántica exige una computadora construida con elementos cuánticos "
         "[@feynman1982]. Cuatro décadas después, la computación cuántica ha pasado de la teoría a dispositivos accesibles en la nube, "
-        "todavía ruidosos y de escala intermedia (NISQ, del inglés *noisy intermediate-scale quantum*) [@preskill2018]. El aprendizaje automático cuántico "
+        "todavía ruidosos y de escala intermedia (NISQ, del inglés *noisy intermediate-scale quantum*) [@preskill2018].\nEl aprendizaje automático cuántico "
         "(QML) propone usar circuitos cuánticos parametrizados como modelos entrenables "
         "[@mitarai2018;@cerezo2021] y frameworks como Qiskit Machine Learning permiten conectarlos a "
         "bibliotecas de *deep learning* como PyTorch [@sahin2025;@paszke2019]. El capítulo 15 del libro "
-        "*Quantum Software Engineering* [@serrano2022], que sirve de referencia para este trabajo, compara "
+        "*Quantum Software Engineering* [@serrano2022] sirve de referencia para este trabajo.\nEse capítulo compara "
         "Qiskit (con PyTorch) y Cirq (con TensorFlow Quantum) desde la perspectiva de un ingeniero de *deep "
         "learning* clásico que implementa una red generativa adversarial (GAN) y una red convolucional híbridas, y evalúa la legibilidad, "
         "la expresividad, el esfuerzo y la documentación de ambos para medir la curva de aprendizaje que "
@@ -148,7 +148,7 @@ def build(b):
     b.p("La aplicación de QML a la SDP es muy reciente. Los pocos estudios disponibles comparan una máquina de "
         "vectores de soporte con *kernel* cuántico (QSVC) y un clasificador variacional cuántico (VQC) con modelos "
         "clásicos, como la máquina de vectores de soporte clásica (SVC), y reportan resultados mixtos y costos de "
-        "cómputo muy altos [@nadim2024;@nadim2025], mientras que otros trabajos usan hardware cuántico solo "
+        "cómputo muy altos [@nadim2024;@nadim2025].\nOtros trabajos usan hardware cuántico solo "
         "para seleccionar características [@mandal2024]. No se encontró ningún estudio que evalúe una red "
         "híbrida integrada en un framework de *deep learning*, con una comparación controlada (misma entrada "
         "y tamaño similar) frente a redes clásicas y con una verificación en hardware cuántico de compuertas.")
@@ -185,10 +185,10 @@ def build(b):
         "con métricas y se etiqueta como defectuoso o no. Las métricas estáticas más usadas son las líneas de "
         "código (LOC), la complejidad ciclomática de McCabe, que cuenta los caminos independientes del grafo "
         "de control [@mccabe1976], y las medidas de Halstead, derivadas del número de operadores y operandos, "
-        "como el volumen, la dificultad y el esfuerzo [@halstead1977]. Estas métricas están muy correlacionadas "
+        "como el volumen, la dificultad y el esfuerzo [@halstead1977]. \nEstas métricas están muy correlacionadas "
         "entre sí y tienen distribuciones muy asimétricas, por lo que es habitual aplicarles una transformación "
         "logarítmica y reducir su dimensión con análisis de componentes principales (PCA) [@menzies2007]. Los datos suelen estar desbalanceados: los módulos defectuosos son entre "
-        "el 8 % y el 25 % del total en los conjuntos usados aquí. Por ello la exactitud (*accuracy*) es "
+        "el 8 % y el 25 % del total en los conjuntos usados aquí. \nPor ello la exactitud (*accuracy*) es "
         "engañosa y se prefieren el coeficiente de correlación de Matthews (MCC), el F1 de la clase "
         "defectuosa, el área bajo la curva característica operativa del receptor (ROC), conocida como AUC, y el *recall* [@chicco2020].")
     b.p("Con TP, TN, FP y FN como los verdaderos positivos, verdaderos negativos, falsos positivos y falsos "
@@ -201,21 +201,21 @@ def build(b):
         "clase defectuosa es la media armónica de la precisión TP/(TP+FP) y el *recall* TP/(TP+FN); el "
         "*recall* es especialmente relevante en aseguramiento de la calidad, porque un módulo defectuoso no "
         "detectado llega a producción, mientras que un falso positivo solo cuesta una revisión adicional. "
-        "La *balanced accuracy* es el promedio del *recall* de ambas clases y el AUC mide la capacidad de "
+        "\nLa *balanced accuracy* es el promedio del *recall* de ambas clases y el AUC mide la capacidad de "
         "ordenar los módulos por riesgo con independencia del umbral. Para manejar el desbalance hay dos "
         "familias de técnicas: remuestrear los datos (por ejemplo, la creación de ejemplos sintéticos con SMOTE, *synthetic minority over-sampling technique*) o ponderar la pérdida por clase. "
-        "El remuestreo debe aplicarse solo dentro del conjunto de entrenamiento; si se aplica antes de dividir "
+        "\nEl remuestreo debe aplicarse solo dentro del conjunto de entrenamiento; si se aplica antes de dividir "
         "los datos, las instancias sintéticas contaminan la evaluación y los resultados se inflan. Este trabajo "
         "usa la ponderación, que no altera los datos y se aplica igual a modelos clásicos y cuánticos.")
     b.p("La SDP se estudia en varios escenarios. En la predicción *intra-proyecto* el modelo se entrena y "
         "evalúa con módulos del mismo proyecto, normalmente mediante validación cruzada; es el escenario de "
         "este trabajo. En la predicción *entre proyectos* se entrena con un proyecto y se aplica a otro, lo "
-        "que exige alinear distribuciones de métricas distintas. En la predicción *justo a tiempo* la unidad "
+        "que exige alinear distribuciones de métricas distintas. \nEn la predicción *justo a tiempo* la unidad "
         "es el *commit* y las características describen el cambio (tamaño, autor, archivos tocados). Los "
         "conjuntos NASA MDP pertenecen al primer escenario y son los más usados en la literatura, lo que "
         "facilita la comparación, pero también han recibido críticas por problemas de calidad, como "
         "instancias duplicadas o inconsistentes [@shepperd2013]; por ello se usa la versión depurada D''. "
-        "En comparaciones amplias, los clasificadores sencillos bien configurados suelen rendir de forma "
+        "\nEn comparaciones amplias, los clasificadores sencillos bien configurados suelen rendir de forma "
         "parecida a los más complejos [@lessmann2008], de modo que cualquier modelo nuevo debe compararse "
         "contra líneas base clásicas sólidas.")
 
@@ -224,11 +224,11 @@ def build(b):
         "|ψ⟩ = α|0⟩ + β|1⟩, con amplitudes complejas que cumplen |α|<sup>2</sup> + |β|<sup>2</sup> = 1; "
         "al medirlo se obtiene 0 con probabilidad |α|<sup>2</sup> y 1 con probabilidad |β|<sup>2</sup> "
         "[@nielsen2010]. Un registro de *n* qubits se describe con 2<sup>n</sup> amplitudes, y las compuertas "
-        "cuánticas son transformaciones unitarias sobre ese estado. Las rotaciones de un qubit, como "
+        "cuánticas son transformaciones unitarias sobre ese estado. \nLas rotaciones de un qubit, como "
         "R<sub>Y</sub>(θ), cambian las amplitudes según un ángulo continuo; las compuertas de dos qubits, como "
         "la compuerta NOT controlada (CNOT), generan entrelazamiento, es decir, correlaciones que no pueden describirse qubit por qubit. "
         "La salida de un circuito se estima repitiendo la ejecución (*shots*) y promediando, por ejemplo, el "
-        "valor esperado ⟨Z⟩ ∈ [−1, 1] de un observable de Pauli. Los procesadores cuánticos (QPU, *quantum processing units*) actuales tienen errores de "
+        "valor esperado ⟨Z⟩ ∈ [−1, 1] de un observable de Pauli. \nLos procesadores cuánticos (QPU, *quantum processing units*) actuales tienen errores de "
         "compuerta, de lectura y de decoherencia que limitan la profundidad útil de los circuitos: es la era "
         "NISQ [@preskill2018].")
     b.p("La rotación R<sub>Y</sub>(θ) gira el estado del qubit un ángulo θ. La CNOT invierte el qubit objetivo "
@@ -238,10 +238,10 @@ def build(b):
         "La CNOT no tiene parámetros, pero hace que la medición de un solo qubit dependa de todas las entradas.")
     b.p("Dos aspectos de la medición son importantes para este trabajo. Primero, el valor esperado se estima "
         "con un número finito de *shots* N, de modo que su error estadístico es del orden de 1/√N: con 1 024 "
-        "shots, unas tres centésimas en ⟨Z⟩ ∈ [−1, 1]. Segundo, el ruido del hardware tiene varias fuentes: "
+        "shots, unas tres centésimas en ⟨Z⟩ ∈ [−1, 1]. \nSegundo, el ruido del hardware tiene varias fuentes: "
         "errores de las compuertas de uno y dos qubits (estas últimas, como la CZ o la CNOT, son las más "
         "ruidosas), errores de lectura que confunden 0 y 1, y decoherencia, que degrada el estado con el "
-        "tiempo. Las plataformas actuales aplican técnicas de mitigación que no corrigen los errores pero "
+        "tiempo. \nLas plataformas actuales aplican técnicas de mitigación que no corrigen los errores pero "
         "reducen su sesgo en el valor esperado, como la aleatorización de compuertas (*twirling*), que "
         "convierte el ruido coherente en ruido estocástico más fácil de promediar, y la calibración de la "
         "lectura. Un circuito no se ejecuta tal cual: se *transpila* a las compuertas nativas del procesador "
@@ -251,7 +251,7 @@ def build(b):
     b.p("Un clasificador variacional (o red neuronal cuántica, QNN) combina tres partes [@schuld2021book]. Primero, un "
         "*mapa de codificación* carga el vector clásico x en un estado cuántico; en la codificación por ángulos "
         "cada característica se usa como ángulo de una rotación, R<sub>Y</sub>(x<sub>i</sub>) sobre el qubit "
-        "*i*. Segundo, un *ansatz* U(θ), formado por capas alternadas de rotaciones entrenables y compuertas "
+        "*i*. \nSegundo, un *ansatz* U(θ), formado por capas alternadas de rotaciones entrenables y compuertas "
         "entrelazadoras. Tercero, la *medición* de un observable O. La salida del modelo, f(x; θ), es el valor "
         "esperado de ese observable después de codificar la entrada y aplicar el ansatz (véase el circuito de la "
         "{fig:circuit}).")
@@ -267,9 +267,9 @@ def build(b):
         "en la base representa cada dato binario como un estado |0⟩ o |1⟩ y es poco eficiente para datos "
         "continuos. La codificación en amplitudes guarda un vector de dimensión 2<sup>n</sup> en las "
         "amplitudes de *n* qubits, lo que es compacto, pero prepararla requiere circuitos de profundidad que "
-        "crece con la dimensión. La codificación por ángulos usa un qubit por característica y una sola "
+        "crece con la dimensión. \nLa codificación por ángulos usa un qubit por característica y una sola "
         "rotación, por lo que es la más barata y la más usada en hardware NISQ, aunque exige reducir la "
-        "dimensión de los datos al número de qubits disponibles. Una alternativa a los clasificadores "
+        "dimensión de los datos al número de qubits disponibles. \nUna alternativa a los clasificadores "
         "variacionales son los métodos de *kernel* cuántico, que usan el circuito solo para calcular "
         "similitudes entre pares de ejemplos y entrenan después una máquina de vectores de soporte clásica "
         "[@havlicek2019]. Los kernels evitan la optimización de parámetros cuánticos, pero su costo crece con "
@@ -280,20 +280,20 @@ def build(b):
     b.p("Un modelo híbrido inserta el circuito como una capa más dentro de una red clásica. Mari *et al.* "
         "propusieron los *dressed quantum circuits*, en los que capas clásicas preparan la entrada y "
         "postprocesan la salida del circuito [@mari2020]. Para entrenar todo junto, el framework cuántico debe "
-        "exponer el circuito como una función diferenciable. En Qiskit Machine Learning esto se logra con "
+        "exponer el circuito como una función diferenciable. \nEn Qiskit Machine Learning esto se logra con "
         "*EstimatorQNN*, que evalúa los valores esperados y sus gradientes, y con *TorchConnector*, que lo "
         "convierte en un módulo de PyTorch compatible con *autograd* [@sahin2025]. PennyLane ofrece una "
         "integración equivalente [@bergholm2018], y Cirq [@cirq2020] se integra con TensorFlow mediante "
-        "TensorFlow Quantum, cuya capa *PQC* (*parameterized quantum circuit*, circuito cuántico parametrizado) cumple el mismo papel [@broughton2020]. El capítulo de referencia "
+        "TensorFlow Quantum, cuya capa *PQC* (*parameterized quantum circuit*, circuito cuántico parametrizado) cumple el mismo papel [@broughton2020].\nEl capítulo de referencia "
         "comparó Qiskit con PyTorch frente a Cirq con TensorFlow Quantum en una GAN y una red convolucional "
         "híbridas. Concluyó que las abstracciones de Qiskit facilitan empezar y que el flujo de trabajo de "
         "PyTorch se transfiere sin fricción, que Cirq tiene una estructura más homogénea y legible, y que los "
         "cambios entre versiones de Qiskit pueden ser un obstáculo para los recién llegados [@ferreira2022]. "
-        "Este trabajo usa Qiskit + PyTorch como implementación principal y Cirq + PyTorch como contraste.")
+        "\nEste trabajo usa Qiskit + PyTorch como implementación principal y Cirq + PyTorch como contraste.")
     b.p("En la versión 2 de Qiskit, la ejecución se organiza en *primitivos*: el *Sampler* devuelve "
         "distribuciones de resultados y el *Estimator* devuelve valores esperados de observables "
         "[@javadi2024]. El mismo código puede usar un simulador de vector de estado, el simulador Aer con o "
-        "sin ruido, o un procesador real a través de Qiskit Runtime, cambiando solo el primitivo. En el "
+        "sin ruido, o un procesador real a través de Qiskit Runtime, cambiando solo el primitivo.\nEn el "
         "modelo híbrido, PyTorch aplica la regla de la cadena: si L es la pérdida y f(x; θ) la salida del "
         "circuito que alimenta la capa clásica con pesos a y b,")
     b.eq("∂L/∂θ<sub>j</sub> = (∂L/∂f) · a · ∂f/∂θ<sub>j</sub>", 3)
@@ -304,7 +304,7 @@ def build(b):
     b.p("Antes de enumerarlas conviene precisar qué significaría una ventaja. En aprendizaje automático "
         "cuántico se distinguen al menos tres: una ventaja computacional (resolver la tarea más rápido que "
         "cualquier algoritmo clásico), una ventaja de muestras (aprender con menos datos) y una ventaja "
-        "práctica (obtener mejores predicciones con los recursos disponibles). Las dos primeras se han "
+        "práctica (obtener mejores predicciones con los recursos disponibles). \nLas dos primeras se han "
         "demostrado solo para problemas construidos a propósito o con datos que ya son cuánticos; para datos "
         "clásicos tabulares, como las métricas de código, la pregunta relevante es la tercera, y es la que "
         "este trabajo evalúa empíricamente [@schuld2021book;@cerezo2021].")
@@ -312,7 +312,7 @@ def build(b):
         "datos clásicos exige compuertas que crecen con la dimensión, por lo que con pocos qubits se necesita "
         "reducir la dimensión antes, perdiendo información. (2) *Barren plateaus:* en circuitos aleatorios "
         "profundos o anchos, el gradiente se anula exponencialmente con el número de qubits y el entrenamiento "
-        "se estanca [@mcclean2018;@cerezo2021]. (3) *Ruido:* los errores de hardware sesgan y dispersan los "
+        "se estanca [@mcclean2018;@cerezo2021]. \n(3) *Ruido:* los errores de hardware sesgan y dispersan los "
         "valores esperados. (4) *Descuantización:* para varios problemas que parecían tener ventaja cuántica se "
         "encontraron algoritmos clásicos de eficiencia comparable [@tang2019]. Además, estudios de benchmarking "
         "a gran escala muestran que modelos clásicos simples suelen superar a los clasificadores cuánticos y "
@@ -321,7 +321,7 @@ def build(b):
         "el diseño del circuito. McClean *et al.* mostraron que, si los parámetros iniciales hacen que el "
         "circuito se comporte como una transformación aleatoria, la varianza de cada derivada parcial decrece "
         "exponencialmente con el número de qubits, de modo que estimarla requeriría un número exponencial de "
-        "shots [@mcclean2018]. El efecto es más fuerte con observables globales y circuitos profundos, y se "
+        "shots [@mcclean2018]. \nEl efecto es más fuerte con observables globales y circuitos profundos, y se "
         "atenúa con observables locales, circuitos poco profundos e inicializaciones cercanas a la identidad "
         "[@cerezo2021]. Las tres medidas se aplican en este trabajo: se mide un solo qubit, el ansatz tiene una o "
         "dos repeticiones y los pesos se inicializan con desviación 0.1. La contrapartida es que un circuito "
@@ -332,11 +332,11 @@ def build(b):
     b.h2("Contexto: ingeniería de software cuántico")
     b.p("La ingeniería de software cuántico estudia cómo aplicar principios de ingeniería al desarrollo de "
         "programas cuánticos y, en sentido inverso, cómo usar la computación cuántica para resolver problemas "
-        "de la ingeniería de software [@serrano2022]. Las revisiones recientes organizan este segundo frente en "
+        "de la ingeniería de software [@serrano2022]. \nLas revisiones recientes organizan este segundo frente en "
         "tareas de optimización (selección de pruebas, priorización de casos, asignación de recursos), "
         "abordadas sobre todo con recocido cuántico, y tareas de aprendizaje (predicción de defectos, detección "
         "de vulnerabilidades, clasificación de código), abordadas con kernels y redes cuánticas "
-        "[@zhao2025qbse;@mandal2025review]. Ambas revisiones coinciden en que los trabajos son exploratorios, "
+        "[@zhao2025qbse;@mandal2025review]. \nAmbas revisiones coinciden en que los trabajos son exploratorios, "
         "usan casi siempre simuladores y rara vez comparan con líneas base clásicas cuidadosamente elegidas. "
         "El capítulo 15 del libro de referencia aporta la perspectiva complementaria, la del desarrollador que "
         "debe construir estos modelos con frameworks que todavía están madurando [@ferreira2022].")
@@ -344,16 +344,16 @@ def build(b):
     b.p("Se realizó una búsqueda sistemática ligera el 12 de diciembre de 2026, para el periodo 2018–2026. "
         "La fuente principal fue arXiv, consultada mediante su API pública para que la búsqueda sea "
         "reproducible, porque la mayoría de trabajos de QML en ingeniería de software aparece primero allí. "
-        "Se complementó con búsquedas en Google Scholar y en las páginas de las editoriales para encontrar las "
+        "\nSe complementó con búsquedas en Google Scholar y en las páginas de las editoriales para encontrar las "
         "versiones publicadas, y con *snowballing* hacia atrás desde los estudios principales y desde dos "
-        "revisiones recientes [@zhao2025qbse;@mandal2025review]. La cadena fue: (\"quantum machine learning\" "
+        "revisiones recientes [@zhao2025qbse;@mandal2025review].\nLa cadena fue: (\"quantum machine learning\" "
         "OR \"quantum neural network\" OR \"variational quantum\" OR \"quantum support vector\" OR \"quantum "
         "annealing\") AND (\"defect prediction\" OR \"bug prediction\" OR \"fault prediction\" OR "
-        "\"vulnerability detection\"). Se incluyeron estudios primarios que aplican computación cuántica "
+        "\"vulnerability detection\"). \nSe incluyeron estudios primarios que aplican computación cuántica "
         "(simulada o real), o métodos inspirados en ella, a defectos, bugs o vulnerabilidades, además de "
         "estudios metodológicos sobre la comparación de QML con modelos clásicos. arXiv devolvió 6 resultados, "
         "de los que se excluyó 1 por no usar técnicas cuánticas; la búsqueda complementaria agregó 4, para un "
-        "total de 9 estudios en la matriz de extracción (anexo 4). Para la RQ4 se hizo además una búsqueda "
+        "total de 9 estudios en la matriz de extracción (anexo 4). \nPara la RQ4 se hizo además una búsqueda "
         "dirigida de comparaciones de frameworks de software cuántico (\"Qiskit\" AND \"Cirq\" AND "
         "(comparison OR portability)). IEEE Xplore, ACM DL y Scopus no se consultaron directamente, lo que "
         "se reconoce como una limitación.")
@@ -379,14 +379,14 @@ def build(b):
               "Modelos clásicos simples superan a los cuánticos"],
              ["Este trabajo", "Red híbrida Qiskit+PyTorch; hardware IBM", "CM1, PC1, KC1 (D'')",
               "Ver Secciones V y VI"]],
-            widths_cm=[1.7, 2.3, 2.0, 2.6], font_pt=6.5)
+            widths_cm=[1.3, 2.3, 2.3, 2.6], font_pt=6.5)
     b.p("El antecedente más directo es el de Nadim *et al.*, que compararon tres algoritmos de QML (QSVC, "
         "Pegasos-QSVC y VQC) con cinco clásicos en 20 conjuntos de defectos a "
         "nivel de *commit* [@nadim2024]. El QSVC obtuvo el mejor F1 medio (0.76, frente a 0.73 del Random "
         "Forest), pero el VQC quedó muy por debajo (0.55) y el QSVC tardó más de 100 horas en el conjunto más "
-        "grande, de solo 682 instancias. En un estudio posterior con 30 924 instancias, los mismos autores "
+        "grande, de solo 682 instancias. \nEn un estudio posterior con 30 924 instancias, los mismos autores "
         "tuvieron que entrenar por bloques de 500 instancias y encontraron que el QSVC solo es comparable a un "
-        "SVC en condiciones particulares [@nadim2025]. Mandal *et al.* usaron un recocedor cuántico "
+        "SVC en condiciones particulares [@nadim2025]. \nMandal *et al.* usaron un recocedor cuántico "
         "D-Wave real para seleccionar características en 24 conjuntos y obtuvieron un desempeño similar al de "
         "un solver clásico con menor tiempo de muestreo [@mandal2024]. Otros trabajos usan algoritmos "
         "*inspirados* en lo cuántico, como QPSO, que se ejecutan en computadoras clásicas y no deben "
@@ -394,7 +394,7 @@ def build(b):
     b.p("En la detección de vulnerabilidades, tarea cercana a la SDP, se han propuesto redes neuronales "
         "cuánticas con *embeddings* de código [@zhou2022], QNN implementadas en PennyLane [@akter2023scs] y "
         "redes de memoria a corto y largo plazo (LSTM) cuánticas [@akter2023qnlp]. Estos trabajos usan simuladores, y sus comparaciones con modelos "
-        "clásicos no siempre controlan el tamaño del modelo ni el preprocesamiento. Las revisiones de "
+        "clásicos no siempre controlan el tamaño del modelo ni el preprocesamiento.\nLas revisiones de "
         "ingeniería de software basada en lo cuántico identifican la SDP como un área prometedora, pero "
         "señalan la falta de evaluaciones rigurosas y de pruebas en hardware [@zhao2025qbse;@mandal2025review]. "
         "Por último, Zhao *et al.* estudiaron los bugs de los propios frameworks de QML y encontraron que "
@@ -404,13 +404,13 @@ def build(b):
     b.h2("Comparaciones de frameworks de software cuántico")
     b.p("LaRose comparó cuatro plataformas de programación a nivel de compuertas (Forest, Qiskit, ProjectQ y "
         "el kit de Microsoft) en instalación, sintaxis, bibliotecas, acceso a hardware y rendimiento de sus "
-        "simuladores [@larose2019]. Schönberger *et al.* implementaron tareas de aprendizaje por refuerzo y de "
+        "simuladores [@larose2019]. \nSchönberger *et al.* implementaron tareas de aprendizaje por refuerzo y de "
         "optimización en Qiskit, PennyLane, TensorFlow Quantum y D-Wave Ocean y concluyeron que portar código "
         "entre frameworks cuesta poco, porque la parte específica de cada uno suele ocupar unos cientos de "
-        "líneas [@schonberger2022]. El capítulo 15 es la comparación más cercana a este trabajo: se centra en "
+        "líneas [@schonberger2022]. \nEl capítulo 15 es la comparación más cercana a este trabajo: se centra en "
         "modelos híbridos de *deep learning*, adopta la perspectiva de un desarrollador clásico y estima en "
         "horas el esfuerzo de construir el circuito, el modelo y el entrenamiento (sus Tablas 15.1–15.3) "
-        "[@ferreira2022]. Ninguno de estos estudios compara los frameworks sobre un clasificador de defectos "
+        "[@ferreira2022]. \nNinguno de estos estudios compara los frameworks sobre un clasificador de defectos "
         "ni verifica que las dos implementaciones sean numéricamente equivalentes, condición necesaria para "
         "atribuir las diferencias al framework y no al modelo.")
 
@@ -431,7 +431,7 @@ def build(b):
     b.p("Ningún estudio previo compara el modelo cuántico con una red clásica del mismo número de "
         "parámetros y la misma entrada. Esto importa porque, cuando el modelo cuántico recibe una "
         "representación reducida y el clásico todas las características (o al revés), la diferencia de "
-        "desempeño mezcla el efecto del modelo con el de la información disponible. También es frecuente "
+        "desempeño mezcla el efecto del modelo con el de la información disponible. \nTambién es frecuente "
         "reportar solo la exactitud, que en datos desbalanceados puede ser alta aunque el modelo no detecte "
         "ningún defecto. Por último, solo un estudio usa hardware real y ninguno lo hace con un procesador "
         "de compuertas para clasificar.")
@@ -440,7 +440,7 @@ def build(b):
     b.p("La literatura muestra tres patrones. Primero, la ventaja reportada aparece sobre todo con kernels "
         "cuánticos y en conjuntos pequeños, y es modesta. Segundo, los modelos variacionales, que son los "
         "que se integran en redes híbridas, rinden por debajo de los clásicos. Tercero, el costo computacional "
-        "de la simulación es un obstáculo práctico recurrente. Ninguno de los estudios revisados evalúa una "
+        "de la simulación es un obstáculo práctico recurrente. \nNinguno de los estudios revisados evalúa una "
         "red híbrida entrenada de extremo a extremo en un framework de *deep learning*, con una línea base "
         "clásica del mismo tamaño y la misma entrada, ni mide su comportamiento en un procesador cuántico de "
         "compuertas. Este trabajo aborda esa combinación.")
@@ -473,10 +473,10 @@ def build(b):
     b.p("Se usaron tres conjuntos del repositorio NASA MDP en su versión limpia D'' de Shepperd *et al.* "
         "[@shepperd2013], que elimina instancias duplicadas e inconsistentes presentes en los datos originales "
         "y que, sin esa limpieza, inflan artificialmente el desempeño. Los archivos se obtuvieron del "
-        "repositorio público que distribuye esa versión. Cada instancia es un módulo descrito por métricas "
+        "repositorio público que distribuye esa versión. \nCada instancia es un módulo descrito por métricas "
         f"de tamaño, de McCabe y de Halstead, con la etiqueta defectuoso/no defectuoso (Tabla "
         f"{roman_(b.T['data'])}). Se eligieron CM1, PC1 y KC1 porque cubren distintos tamaños y grados de "
-        "desbalance con un costo de simulación manejable; JM1 (7 720 módulos) se descartó por su costo. La "
+        "desbalance con un costo de simulación manejable; JM1 (7 720 módulos) se descartó por su costo.\nLa "
         "última columna de la tabla indica la proporción de varianza que conservan las cuatro primeras "
         "componentes principales (media de los cinco folds): entre el 83 % y el 90 %, lo que confirma que las "
         "métricas están muy correlacionadas y que la reducción a cuatro dimensiones conserva la mayor parte de "
@@ -488,8 +488,8 @@ def build(b):
     b.h2("Preprocesamiento sin fuga de datos")
     b.p("En cada fold, todas las transformaciones se ajustan únicamente con los datos de entrenamiento y "
         "después se aplican a los de prueba: (1) log(1 + x) sobre las métricas, por su asimetría; "
-        "(2) estandarización a media cero y varianza uno; (3) PCA a *k* componentes, con *k* igual al número "
-        "de qubits (4 por defecto); y (4), solo para el híbrido, escalado min-max al intervalo [0, π] para "
+        "(2) estandarización a media cero y varianza uno; y (3) PCA a *k* componentes, con *k* igual al número "
+        "de qubits (4 por defecto).\nSolo para el híbrido se añade (4) un escalado min-max al intervalo [0, π] para "
         "usar cada componente como ángulo, recortando al mismo intervalo los valores de prueba que caen fuera. "
         "El MLP y la regresión logística reciben las mismas *k* componentes estandarizadas. El Random Forest "
         "recibe todas las métricas transformadas, porque representa el techo clásico realista. No se usó "
@@ -499,7 +499,7 @@ def build(b):
     b.p(f"El circuito (la {{fig:circuit}}) aplica R<sub>Y</sub>(x<sub>i</sub>) a cada qubit *i* y después el "
         "ansatz *real_amplitudes* de Qiskit con L repeticiones: capas de R<sub>Y</sub>(θ) entrenables "
         "separadas por cadenas de CNOT. Se mide ⟨Z⟩ del qubit 0. Con k = 4 y L = 2 hay 4 × (L + 1) = 12 "
-        "parámetros cuánticos. El circuito se envuelve en un *EstimatorQNN*, con el simulador exacto "
+        "parámetros cuánticos. \nEl circuito se envuelve en un *EstimatorQNN*, con el simulador exacto "
         "*StatevectorEstimator* y gradientes por *parameter shift*, y se conecta a PyTorch con *TorchConnector*. "
         "Una capa lineal 1→1 (escala y sesgo, 2 parámetros) transforma ⟨Z⟩ en un *logit*, y la probabilidad de "
         "defecto es su sigmoide:")
@@ -507,7 +507,7 @@ def build(b):
     b.p("Un ejemplo recorre el modelo. El primer módulo de prueba de KC1 tiene 15 líneas, complejidad ciclomática "
         "1 y volumen de Halstead 223, y no es defectuoso. Tras el preprocesamiento, sus cuatro componentes se "
         "convierten en los ángulos (1.13, 0.29, 1.79, 1.94) rad. El circuito entrenado en el primer fold de KC1 "
-        "produce ⟨Z<sub>0</sub>⟩ = 0.529, y la capa clásica aprendió a = −1.75 y b = −0.17. La probabilidad de "
+        "produce ⟨Z<sub>0</sub>⟩ = 0.529, y la capa clásica aprendió a = −1.75 y b = −0.17.\nLa probabilidad de "
         "defecto es entonces σ(−1.75·0.529 − 0.17) = 0.25, y el módulo se clasifica correctamente como no "
         "defectuoso. El signo negativo de *a* indica que el modelo asocia valores altos de ⟨Z<sub>0</sub>⟩, es "
         "decir, estados cercanos a |0⟩, con módulos sanos. La Sección V («Ruido y hardware real») compara este "
@@ -522,7 +522,7 @@ def build(b):
     b.eq("L = −(1/n) Σ<sub>i</sub> [ w·y<sub>i</sub>·log p<sub>i</sub> + (1 − y<sub>i</sub>)·log(1 − p<sub>i</sub>) ]", 5)
     b.p("Con este peso, en PC1 (8 % de defectuosos) un error sobre un módulo defectuoso pesa unas once veces "
         "más que uno sobre un módulo limpio, lo que empuja al modelo a priorizar el *recall*. La misma pérdida, "
-        "con el mismo peso, se usa en el MLP. Un detalle de implementación que se descubrió durante el "
+        "con el mismo peso, se usa en el MLP. \nUn detalle de implementación que se descubrió durante el "
         "trabajo: *EstimatorQNN* pasa por defecto una precisión de 1/64 al estimador, y el simulador de vector "
         "de estado agrega entonces ruido gaussiano de esa desviación al valor esperado en la pasada hacia "
         "adelante (el gradiente sí es exacto). Los experimentos se ejecutaron con ese valor por defecto, que "
@@ -565,7 +565,7 @@ def build(b):
     b.p("Se usó validación cruzada estratificada de cinco folds con semilla 42 en los tres conjuntos. En CM1 "
         "se repitió con las semillas 7 y 123 para obtener 15 resultados pareados. Las métricas principales son "
         "MCC, F1 y *recall* de la clase defectuosa, AUC y *balanced accuracy*; la exactitud no se usa como "
-        "métrica principal porque en PC1 predecir siempre “sin defecto” daría 92 % [@chicco2020]. El costo se "
+        "métrica principal porque en PC1 predecir siempre “sin defecto” daría 92 % [@chicco2020].\nEl costo se "
         "mide como tiempo de entrenamiento por fold, tiempo de inferencia por cada 100 muestras y número de "
         "parámetros. Las diferencias se describen sobre todo con el tamaño del efecto δ de Cliff, "
         "interpretado con los umbrales de Romano *et al.* [@romano2006] (|δ| < 0.147 despreciable, < 0.33 pequeño, < 0.474 mediano y, por encima, "
@@ -575,7 +575,7 @@ def build(b):
         "la prueba de rangos con signo de Wilcoxon pareada [@wilcoxon1945], con dos advertencias. Primero, "
         "con cinco pares el p-valor bilateral mínimo alcanzable es 2/2<sup>5</sup> = 0.0625: la prueba no "
         "puede rechazar la hipótesis nula con α = 0.05 aunque un modelo gane en todos los folds, de modo que "
-        "en PC1 y KC1 sus p-valores son solo descriptivos. Segundo, en CM1 los 15 pares provienen de tres "
+        "en PC1 y KC1 sus p-valores son solo descriptivos. \nSegundo, en CM1 los 15 pares provienen de tres "
         "repeticiones de la validación cruzada sobre los mismos datos, por lo que no son independientes y el "
         "p-valor resulta optimista [@nadeau2003]. Por ello ninguna conclusión de este trabajo se apoya en la "
         "significación estadística.")
@@ -584,7 +584,7 @@ def build(b):
     b.p("Para la RQ3 se tomó el modelo híbrido ya entrenado en el primer fold de KC1 y se evaluó, sin "
         "reentrenar, en cuatro condiciones: (1) simulador exacto; (2) simulador Aer ideal con 1 024 shots; "
         "(3) Aer con el modelo de ruido calibrado del procesador IBM Fez (*FakeFez* de qiskit-ibm-runtime), con "
-        "el circuito transpilado para ese dispositivo; y (4) el procesador real *ibm_fez* mediante *EstimatorV2* de "
+        "el circuito transpilado para ese dispositivo; y (4) el procesador real *ibm_fez*.\nEn el procesador real se usó *EstimatorV2* de "
         "Qiskit Runtime, sobre una submuestra estratificada de 50 ejemplos de prueba enviada en un solo job. "
         "No se entrenó en hardware por la cuota disponible. Se compararon MCC y F1, el error absoluto medio de "
         "⟨Z⟩ respecto del simulador exacto y la concordancia de las predicciones.")
@@ -592,18 +592,18 @@ def build(b):
     b.h2("Implementación de contraste en Cirq (RQ4)")
     b.p("Para responder la RQ4 con el enfoque del capítulo de referencia, la capa cuántica se reimplementó "
         f"con {RQ4['cirq_version']}, sin cambiar los datos, el preprocesamiento, la capa clásica ni el bucle "
-        "de entrenamiento; una variable de entorno (QUANTUM_BACKEND = qiskit | cirq) elige el framework en "
-        "todo el pipeline y los mismos archivos de pesos sirven para ambos. A diferencia del capítulo, que emparejó "
+        "de entrenamiento; una variable de entorno (QUANTUM_\u200bBACKEND = qiskit | cirq) elige el framework en "
+        "todo el pipeline y los mismos archivos de pesos sirven para ambos. \nA diferencia del capítulo, que emparejó "
         "Cirq con TensorFlow Quantum, aquí se mantuvo PyTorch para aislar el efecto del framework cuántico; "
-        "TensorFlow Quantum no se usó. La migración exigió tres piezas que Qiskit ya ofrece: (i) construir a "
+        "TensorFlow Quantum no se usó. La migración exigió tres piezas que Qiskit ya ofrece. La primera fue construir a "
         "mano el ansatz equivalente a *real_amplitudes*, con parámetros simbólicos de SymPy y las CNOT en el "
-        "mismo orden; (ii) evaluar ⟨Z<sub>0</sub>⟩, primero con *cirq.Simulator* ejemplo por ejemplo (la "
+        "mismo orden.\nLa segunda fue evaluar ⟨Z<sub>0</sub>⟩, primero con *cirq.Simulator* ejemplo por ejemplo (la "
         "migración inicial de un integrante del equipo) y después por lotes, calculando una sola vez la "
-        "unitaria del ansatz con *cirq.unitary* y aplicándola a todos los estados codificados del lote; y "
-        "(iii) escribir una *torch.autograd.Function* cuya pasada hacia atrás aplica la ecuación (2). "
-        "Para el ruido se usó *cirq.DensityMatrixSimulator* con canales genéricos despolarizantes y de error de "
+        "unitaria del ansatz con *cirq.unitary* y aplicándola a todos los estados codificados del lote. La tercera, "
+        "escribir una *torch.autograd.Function* cuya pasada hacia atrás aplica la ecuación (2). "
+        "\nPara el ruido se usó *cirq.DensityMatrixSimulator* con canales genéricos despolarizantes y de error de "
         "lectura, porque Cirq no incluye modelos calibrados de procesadores de acceso público equivalentes a "
-        "*FakeFez*; por eso la evaluación con ruido calibrado y en hardware (RQ3) se hizo solo con Qiskit. Se "
+        "*FakeFez*; por eso la evaluación con ruido calibrado y en hardware (RQ3) se hizo solo con Qiskit. \nSe "
         "compararon la equivalencia numérica del valor esperado y del gradiente con los mismos pesos, las "
         "líneas de código de la capa cuántica (sin comentarios, *docstrings* ni líneas en blanco), el tiempo "
         "de un paso de entrenamiento y los cuatro "
@@ -612,32 +612,33 @@ def build(b):
 
     b.h2("Arquitectura del prototipo")
     b.p("El caso práctico se implementó como un pequeño proyecto de software con responsabilidades separadas: "
-        "*data.py* descarga los archivos en formato ARFF (*attribute-relation file format*, de Weka) y aplica el preprocesamiento por fold; *models.py* define el "
-        "circuito, la red híbrida, el MLP y el bucle de entrenamiento común; *train.py* ejecuta la validación "
+        "*data.py* descarga los archivos en formato ARFF (*attribute-relation file format*, de Weka) y aplica el preprocesamiento por fold, y *models.py* define el "
+        "circuito, la red híbrida, el MLP y el bucle de entrenamiento común.\nEl módulo *train.py* ejecuta la validación "
         "cruzada y guarda cada fold en CSV en cuanto termina, de modo que una ejecución interrumpida se reanuda "
         "sin repetir trabajo; *evaluate.py* calcula tablas, pruebas estadísticas y figuras; *noise_hw.py* "
         "realiza la evaluación con ruido y en hardware; y *run_all.py* orquesta todo en procesos paralelos. "
         "El núcleo de la integración entre Qiskit y PyTorch ocupa pocas líneas:")
     b.code(["x = ParameterVector(\"x\", 4)",
             "qc = QuantumCircuit(4)",
-            "for i in range(4): qc.ry(x[i], i)          # codificación por ángulos",
-            "ansatz = real_amplitudes(4, reps=2)        # 12 parámetros θ",
+            "for i in range(4): qc.ry(x[i], i)  # codificación por ángulos",
+            "ansatz = real_amplitudes(4, reps=2)  # 12 parámetros θ",
             "qc.compose(ansatz, inplace=True)",
             "est = StatevectorEstimator()",
             "qnn = EstimatorQNN(circuit=qc, estimator=est,",
             "        observables=SparsePauliOp(\"IIIZ\"),",
-            "        input_params=list(x), weight_params=list(ansatz.parameters),",
+            "        input_params=list(x),",
+            "        weight_params=list(ansatz.parameters),",
             "        gradient=ParamShiftEstimatorGradient(est))",
             "model = nn.Sequential(TorchConnector(qnn), nn.Linear(1, 1))",
-            "loss = nn.BCEWithLogitsLoss(pos_weight=w)   # igual que el MLP"])
+            "loss = nn.BCEWithLogitsLoss(pos_weight=w)  # igual que el MLP"])
     b.p("A partir de la última línea el modelo se entrena exactamente igual que cualquier red de PyTorch. "
         "Además, se construyó una aplicación web local (FastAPI) que carga el modelo entrenado y muestra, para un "
         "módulo de prueba, la probabilidad de defecto de los cuatro modelos, los ángulos que entran al circuito, "
         "el valor esperado medido y, para las muestras ejecutadas en hardware, el resultado del procesador "
-        "real ({fig:demo}). Para cada modelo indica si la predicción es un acierto, un falso positivo o un falso "
+        "real ({fig:demo}). \nPara cada modelo indica si la predicción es un acierto, un falso positivo o un falso "
         "negativo. Un segundo panel evalúa todo el fold de prueba: dibuja un mapa con una columna por módulo y una "
         "fila por modelo, coloreada según el tipo de acierto o error, junto con la matriz de confusión, el MCC, el "
-        "*recall* y el F1 de cada modelo; en KC1 añade la fila del hardware real. Así se observa, por ejemplo, que "
+        "*recall* y el F1 de cada modelo; en KC1 añade la fila del hardware real. \nAsí se observa, por ejemplo, que "
         "en el fold 0 de KC1 el MLP tampoco detecta 30 de los 32 módulos defectuosos que el híbrido no detecta, lo "
         "que sugiere que esos errores dependen de la entrada de cuatro componentes más que del modelo. La "
         "aplicación no envía trabajos "
@@ -646,17 +647,17 @@ def build(b):
           "Aplicación web de demostración: predicción de los cuatro modelos para un módulo defectuoso de KC1 ejecutado en hardware.", 8.4)
     b.h2("Análisis de funciones C/C++ en la demostración")
     b.p("La aplicación incluye un cuadro para probar código propio. El usuario pega una función en C o C++ y "
-        "el sistema (i) la analiza como texto, sin compilarla ni ejecutarla; (ii) calcula las 21 métricas de "
-        "KC1 (líneas, complejidad ciclomática, de diseño y esencial, y medidas de Halstead); (iii) aplica el "
-        "preprocesamiento de cada fold de KC1 y los cuatro modelos entrenados; y (iv) muestra la probabilidad "
+        "el sistema (i) la analiza como texto, sin compilarla ni ejecutarla, y (ii) calcula las 21 métricas de "
+        "KC1 (líneas, complejidad ciclomática, de diseño y esencial, y medidas de Halstead).\nDespués, (iii) aplica el "
+        "preprocesamiento de cada fold de KC1 y los cuatro modelos entrenados, y (iv) muestra la probabilidad "
         "de defecto promediada sobre los cinco folds, con su mínimo y su máximo, y avisa qué métricas quedan "
         "fuera del rango visto en el entrenamiento. Se restringió a C/C++ porque KC1 proviene de un sistema "
         "escrito en C++ (CM1 y PC1 son proyectos en C) y las métricas de lenguajes distintos no son "
-        "comparables. El extractor usa un analizador léxico con expresiones regulares: localiza la firma y el "
+        "comparables.\nEl extractor usa un analizador léxico con expresiones regulares: localiza la firma y el "
         "cuerpo de la función, cuenta como decisiones if, for, while, case, catch, &&, || y el operador "
         "ternario, y aplica las fórmulas de Halstead del conjunto de datos [@mccabe1976;@halstead1977]; 26 "
         "pruebas unitarias cubren casos límite como referencias T&&, tipos de retorno al final y comentarios "
-        "previos a la firma. La {tab:codemetrics} muestra el resultado para una función de ocho líneas que "
+        "previos a la firma.\nLa {tab:codemetrics} muestra el resultado para una función de ocho líneas que "
         "busca el máximo de un arreglo, junto con el percentil de cada valor entre los módulos de KC1.")
     cm_rows = code_metrics_example()
     b.table("codemetrics", "Métricas calculadas por la demostración para una función C de ejemplo "
@@ -665,9 +666,9 @@ def build(b):
     b.p("La funcionalidad tiene limitaciones que deben quedar explícitas. Primero, es una aproximación de la "
         "herramienta original de la NASA (McCabe IQ), cuyas reglas exactas de conteo de líneas, operadores y "
         "operandos no se distribuyen con los datos: las fórmulas de Halstead coinciden, pero los conteos "
-        "pueden diferir. Segundo, la complejidad de diseño y la esencial requieren el grafo de control y las "
+        "pueden diferir. \nSegundo, la complejidad de diseño y la esencial requieren el grafo de control y las "
         "llamadas entre módulos, por lo que se estiman (diseño igual a la ciclomática y esencial igual a 1). "
-        "Tercero, hay un cambio de distribución: los modelos se entrenaron con módulos de un sistema de la NASA, "
+        "\nTercero, hay un cambio de distribución: los modelos se entrenaron con módulos de un sistema de la NASA, "
         "y código de otro dominio, estilo o estándar del lenguaje puede producir métricas que el modelo nunca "
         "vio; los estudios de predicción entre proyectos muestran que transferir un modelo a otro proyecto "
         "rara vez funciona bien [@zimmermann2009]. Por ello la probabilidad mostrada es ilustrativa y no debe "
@@ -676,7 +677,7 @@ def build(b):
     b.h2("Entorno y reproducibilidad")
     b.p("Se usó Python 3.11 con Qiskit 2.6.3, qiskit-machine-learning 0.9.1, qiskit-aer 0.18.4, "
         "qiskit-ibm-runtime 0.52.1, PyTorch 2.15 (CPU) y scikit-learn 1.9.1 [@javadi2024;@sahin2025;"
-        "@paszke2019]; la implementación de contraste usó cirq-core 1.7.0 y SymPy 1.14.0 en Python 3.11, versión con la que se ejecutó la validación cruzada. La comparación objetiva (equivalencia, líneas y tiempos) se ejecutó con cirq-core 1.8.0 (requiere Python 3.12 o superior) en Python 3.13 sobre Linux, en un equipo de 12 hilos y 15 GB de RAM, limitado a un hilo; la equivalencia numérica se reprodujo con cirq-core 1.7.0 en Python 3.11 (las 48 pruebas automáticas pasan). El entrenamiento y la validación cruzada se ejecutaron en una laptop con 12 hilos y 32 GB de RAM. Las semillas se fijan por fold. Cada fold se "
+        "@paszke2019]; la implementación de contraste usó cirq-core 1.7.0 y SymPy 1.14.0 en Python 3.11, versión con la que se ejecutó la validación cruzada. \nLa comparación objetiva (equivalencia, líneas y tiempos) se ejecutó con cirq-core 1.8.0 (requiere Python 3.12 o superior) en Python 3.13 sobre Linux, en un equipo de 12 hilos y 15 GB de RAM, limitado a un hilo; la equivalencia numérica se reprodujo con cirq-core 1.7.0 en Python 3.11 (las 48 pruebas automáticas pasan). \nEl entrenamiento y la validación cruzada se ejecutaron en una laptop con 12 hilos y 32 GB de RAM. Las semillas se fijan por fold. Cada fold se "
         "guarda en CSV al terminar y todo el experimento se reproduce con un solo comando (anexo 1). La clave "
         "de IBM Quantum se guarda localmente y no forma parte del código.")
 

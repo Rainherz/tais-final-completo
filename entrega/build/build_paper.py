@@ -91,6 +91,14 @@ class Builder:
             v = lvl.get(qn("w:val"))
             if v and "TABLE" in v:
                 lvl.set(qn("w:val"), v.replace("TABLE", "TABLA"))
+        # titulos de seccion: espacio (no tabulador) tras el numero romano, para que
+        # "VIII." no quede pegado al texto cuando supera la tabulacion de la plantilla
+        h1 = d.styles["Heading 1"].style_id
+        for lvl in numbering.iter(qn("w:lvl")):
+            ps = lvl.find(qn("w:pStyle"))
+            if ps is not None and ps.get(qn("w:val")) == h1 and lvl.find(qn("w:suff")) is None:
+                suff = OxmlElement("w:suff"); suff.set(qn("w:val"), "space")
+                lvl.find(qn("w:lvlText")).addprevious(suff)
 
     # ---- utilidades -------------------------------------------------------
     def _new_p(self, style):
@@ -156,32 +164,62 @@ class Builder:
         p.add_run(text)
 
     def authors(self, people):
-        """people: lista de (nombre, [lineas de afiliacion]). Una columna por autor."""
-        for p in self.author_ps[1:]:
+        """people: lista de (nombre, [lineas de afiliacion]). Una celda por autor en una tabla
+        sin bordes de una fila, para que los cuatro bloques empiecen a la misma altura
+        (con columnas de seccion, el espaciado previo solo se suprimia en la primera)."""
+        style = self.author_ps[0].style
+        for p in self.author_ps:
             p._p.getparent().remove(p._p)
-        first = self.author_ps[0]
-        for r in list(first._p.findall(qn("w:r"))):
-            first._p.remove(r)
-        cur = first
-        for i, (name, lines) in enumerate(people):
-            if i > 0:
-                newp = copy.deepcopy(first._p)
-                for r in list(newp.findall(qn("w:r"))):
-                    newp.remove(r)
-                cur._p.addnext(newp)
-                from docx.text.paragraph import Paragraph
-                cur = Paragraph(newp, first._parent)
-            if i > 0:
-                cur.add_run().add_break(WD_BREAK.COLUMN)
-            r = cur.add_run(name); r.font.size = Pt(11)
+        n = len(people)
+        width_cm = 17.8
+        t = self.doc.add_table(rows=1, cols=n)
+        self.author_sect_p._p.addprevious(t._tbl)
+        tblPr = t._tbl.tblPr
+        borders = OxmlElement("w:tblBorders")
+        for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+            e = OxmlElement(f"w:{side}"); e.set(qn("w:val"), "nil"); borders.append(e)
+        tblPr.append(borders)
+        t.alignment = 1
+        self._fixed_widths(t, [width_cm / n] * n)
+        for j, (name, lines) in enumerate(people):
+            c = t.rows[0].cells[j]
+            c.vertical_alignment = 0  # arriba
+            p = c.paragraphs[0]
+            p.style = style
+            pf = p.paragraph_format
+            pf.space_before = Pt(0)
+            pf.space_after = Pt(12)  # separacion con el resumen
+            pPr = p._p.get_or_add_pPr()
+            sp = pPr.find(qn("w:spacing"))
+            if sp is not None:
+                for att in ("w:beforeAutospacing", "w:afterAutospacing"):
+                    sp.attrib.pop(qn(att), None)
+            r = p.add_run(name); r.font.size = Pt(11)
             for ln in lines:
                 r.add_break()
-                r2 = cur.add_run(ln); r2.font.size = Pt(9)
+                r2 = p.add_run(ln); r2.font.size = Pt(9)
                 r2.italic = ln.startswith("(")
                 r = r2
+        # la seccion de autores pasa a una sola columna (la tabla reparte el ancho)
         cols = self.author_sect_p._p.find(".//" + qn("w:cols"))
-        cols.set(qn("w:num"), str(len(people)))
-        cols.set(qn("w:space"), "216")
+        cols.set(qn("w:num"), "1")
+
+    def _fixed_widths(self, t, widths_cm):
+        # LibreOffice respeta la rejilla (gridCol) y el ancho de tabla, no solo el de celda
+        t.autofit = False
+        tblPr = t._tbl.tblPr
+        for tag in ("w:tblW", "w:tblLayout"):
+            old = tblPr.find(qn(tag))
+            if old is not None:
+                tblPr.remove(old)
+        tw = OxmlElement("w:tblW"); tw.set(qn("w:w"), str(int(sum(widths_cm) * 567)))
+        tw.set(qn("w:type"), "dxa"); tblPr.append(tw)
+        lay = OxmlElement("w:tblLayout"); lay.set(qn("w:type"), "fixed"); tblPr.append(lay)
+        for j, gc in enumerate(t._tbl.tblGrid.findall(qn("w:gridCol"))):
+            gc.set(qn("w:w"), str(int(widths_cm[j] * 567)))
+        for row in t.rows:
+            for j, w in enumerate(widths_cm):
+                row.cells[j].width = Cm(w)
 
     def abstract(self, text):
         p = self._new_p("Abstract")
@@ -201,7 +239,13 @@ class Builder:
     def h5(self, t): self._new_p("Heading 5").add_run(t)
 
     def p(self, text):
-        return self._runs(self._new_p("Body Text"), text)
+        """Parrafo de cuerpo. Un salto de linea ("\\n") en el texto inicia un parrafo nuevo
+        (regla del curso: ningun parrafo debe superar 8 lineas en el PDF a dos columnas)."""
+        out = None
+        for part in text.split("\n"):
+            if part.strip():
+                out = self._runs(self._new_p("Body Text"), part.strip())
+        return out
 
     def bullets(self, items):
         for it in items:
@@ -221,7 +265,7 @@ class Builder:
             r = p.add_run(ln if ln else " ")
             r.font.name = "Courier New"
             r._r.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), "Courier New")
-            r.font.size = Pt(6.5)
+            r.font.size = Pt(6.2)
             pPr = p._p.get_or_add_pPr()
             shd = OxmlElement("w:shd"); shd.set(qn("w:val"), "clear"); shd.set(qn("w:fill"), "F2F2F2")
             pPr.append(shd)
@@ -280,27 +324,35 @@ class Builder:
                 c = t.rows[i + 1].cells[j]
                 c.paragraphs[0].style = self.doc.styles["table copy"]
                 self._runs(c.paragraphs[0], str(v), size=Pt(font_pt))
-                if j > 0:
-                    c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                # "table copy" es justificado: en celdas estrechas abre huecos entre palabras
+                c.paragraphs[0].alignment = (WD_ALIGN_PARAGRAPH.CENTER if j > 0
+                                             else WD_ALIGN_PARAGRAPH.LEFT)
+        # margenes de celda estrechos (0.08 cm): el valor por defecto (0.19 cm) hacia
+        # que los encabezados y celdas de las tablas de varias columnas se partieran
+        mar = OxmlElement("w:tblCellMar")
+        for side in ("left", "right"):
+            e = OxmlElement(f"w:{side}"); e.set(qn("w:w"), "45"); e.set(qn("w:type"), "dxa")
+            mar.append(e)
+        t._tbl.tblPr.append(mar)
         if widths_cm:
-            # LibreOffice respeta la rejilla (gridCol) y el ancho de tabla, no solo el de celda
-            t.autofit = False
-            tblPr = t._tbl.tblPr
-            for tag in ("w:tblW", "w:tblLayout"):
-                old = tblPr.find(qn(tag))
-                if old is not None:
-                    tblPr.remove(old)
-            tw = OxmlElement("w:tblW"); tw.set(qn("w:w"), str(int(sum(widths_cm) * 567)))
-            tw.set(qn("w:type"), "dxa"); tblPr.append(tw)
-            lay = OxmlElement("w:tblLayout"); lay.set(qn("w:type"), "fixed"); tblPr.append(lay)
-            for j, gc in enumerate(t._tbl.tblGrid.findall(qn("w:gridCol"))):
-                gc.set(qn("w:w"), str(int(widths_cm[j] * 567)))
-            for row in t.rows:
-                for j, w in enumerate(widths_cm):
-                    row.cells[j].width = Cm(w)
-        for row in t.rows:          # no partir filas entre columnas
+            self._fixed_widths(t, widths_cm)
+        # marca de parrafo al mismo tamano que el texto: las celdas vacias no agrandan la fila
+        for row in t.rows:
+            for c in row.cells:
+                for par in c.paragraphs:
+                    pPr = par._p.get_or_add_pPr()
+                    rpr = pPr.find(qn("w:rPr"))
+                    if rpr is None:
+                        rpr = OxmlElement("w:rPr"); pPr.append(rpr)
+                    for tag in ("w:sz", "w:szCs"):
+                        e = OxmlElement(tag); e.set(qn("w:val"), str(int(font_pt * 2))); rpr.append(e)
+        for i, row in enumerate(t.rows):    # no partir filas ni la tabla entre columnas
             trPr = row._tr.get_or_add_trPr()
             cs = OxmlElement("w:cantSplit"); trPr.append(cs)
+            if i < len(t.rows) - 1:
+                for c in row.cells:
+                    for par in c.paragraphs:
+                        par.paragraph_format.keep_with_next = True
         sp = self._new_p("Normal")   # espacio despues de la tabla
         sp.paragraph_format.space_after = Pt(4)
 
