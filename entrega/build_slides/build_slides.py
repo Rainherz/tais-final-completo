@@ -764,7 +764,7 @@ def main():
           [["Circuito y ansatz", "real_amplitudes de la biblioteca", "RY + CNOT escrito a mano (sympy)"],
            ["QNN, gradiente y PyTorch", "EstimatorQNN + TorchConnector", "QNN, parameter shift y autograd propios"],
            ["Ruido calibrado / hardware", "FakeFez e ibm_fez (IBM Runtime)", "Sin equivalente; Google restringido"],
-           ["MCC/F1 (validación cruzada)", "Ver RQ1", "pendiente"]],
+           ["MCC híbrido, CV (CM1 · KC1 · PC1)", "0.218 · 0.244 · 0.255", "0.223 · 0.247 · 0.246"]],
           L0, 8.0, W0, col_w=[8.5, 10.4, 10.4], size=15, row_h=1.2, highlight_rows=(3,))
     text(s, L0, 14.45, W0, 2.4,
          "Matiz: la velocidad de Cirq viene del **lote escrito a mano** (una unitaria del ansatz para todo el lote), "
@@ -779,7 +779,8 @@ def main():
              "tardaba 2.9 segundos por paso frente a 1.1 de Qiskit; solo al agrupar el lote a mano, con una unitaria "
              "del ansatz para todo el lote, bajó a 41 milisegundos. Esa ganancia es de la estrategia, no del simulador, "
              "y exigió más experiencia, lo que coincide con el capítulo 15. Ruido calibrado y hardware real siguen "
-             "siendo solo de Qiskit, y el MCC con el backend Cirq en validación cruzada está pendiente.")
+             "siendo solo de Qiskit. Y en validación cruzada el híbrido con Cirq da prácticamente el mismo MCC: 0.223, "
+             "0.247 y 0.246 frente a 0.218, 0.244 y 0.255 con Qiskit, diferencias mucho menores que la variación entre folds.")
 
     # ---- 17. RQ4 effort + chapter contrast ------------------------------------------------------------------
     s = new("RQ4: esfuerzo de ingeniería y contraste con el capítulo")
@@ -788,10 +789,11 @@ def main():
           "**Valor por defecto oculto**: EstimatorQNN usa precisión 1/64 aun en el simulador “exacto”",
           "Parameter shift dominó el tiempo de cómputo",
           "Runtime local y FakeTorino agotaron memoria: se fue directo al hardware"], size=15, bullets=True)
-    text(s, L0, 12.2, 14.6, 1.0, "Horas de esfuerzo por etapa (como Tablas 15.1–15.3)", size=14, bold=True, color=ACCENT)
-    table(s, ["Etapa", "Qiskit", "Cirq"],
-          [["Circuito · modelo · entrenamiento", "pendiente (bitácora del equipo)", "pendiente (bitácora del equipo)"]],
-          L0, 13.2, 14.6, col_w=[5.0, 4.8, 4.8], size=12, row_h=1.4)
+    text(s, L0, 12.2, 14.6, 1.0, "Esfuerzo medido (en lugar de horas estimadas)", size=14, bold=True, color=ACCENT)
+    table(s, ["Medida", "Qiskit", "Cirq"],
+          [["Líneas de la capa cuántica", "32", "79"],
+           ["Piezas escritas a mano", "Ninguna (biblioteca)", "Ansatz, QNN, gradiente, autograd"]],
+          L0, 13.2, 14.6, col_w=[5.0, 4.0, 5.6], size=12, row_h=1.1)
     card(s, L0 + 15.5, T0 + 0.1, 13.8, 13.3, "Frente al capítulo 15",
          ["**Coincide:** con PyTorch, Qiskit se integra sin fricción (TorchConnector)",
           "**Coincide:** las versiones de Qiskit cambian rápido; hay que fijarlas",
@@ -801,8 +803,8 @@ def main():
          fill=VIOLET_SOFT, head_color=VIOLET, size=16, bullets=True)
     notes(s, "La bitácora registra lo que nos costó. El código del capítulo de 2022 ya no funciona por los cambios de "
              "API de Qiskit; encontramos un valor por defecto que agrega ruido aun en el simulador exacto; y el "
-             "gradiente dominó el tiempo. Las horas por etapa, al estilo de las tablas del capítulo, están pendientes "
-             "de consolidar en la bitácora del equipo; no las estimamos aquí. Frente al capítulo coincidimos en que "
+             "gradiente dominó el tiempo. En lugar de horas estimadas como en el capítulo, medimos el esfuerzo con datos "
+             "objetivos: 32 líneas frente a 79, y cuatro piezas que en Cirq hubo que escribir a mano. Frente al capítulo coincidimos en que "
              "Qiskit con PyTorch es fluido y en el problema de versiones. Diferimos en la legibilidad de Cirq, pero "
              "porque usamos Cirq sin TensorFlow Quantum. Y la velocidad que logramos en Cirq dependió de optimizar el "
              "lote a mano, lo que refuerza la idea del capítulo: Qiskit baja la curva; Cirq pide más trabajo manual.")
@@ -910,7 +912,7 @@ def main():
            ("Kernels", "Kernels cuánticos (QSVC) con el mismo protocolo y las mismas líneas base"),
            ("Datos", "Métricas de proceso y datos a nivel de commit; más semillas para potencia estadística"),
            ("Hardware", "Entrenar en hardware con mitigación de errores; más backends"),
-           ("RQ4", "Completar las horas por etapa, el MCC con backend Cirq y la ruta Cirq + TFQ del capítulo"),
+           ("RQ4", "Registrar horas por etapa y probar la ruta Cirq + TensorFlow Quantum del capítulo"),
            ("Demo", "Validar el extractor C/C++ contra la herramienta original de NASA")]
     cw, ch = 9.4, 6.0
     for i, (h_, b_) in enumerate(fut):
