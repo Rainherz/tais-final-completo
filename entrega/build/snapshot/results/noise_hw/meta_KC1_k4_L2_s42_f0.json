@@ -1,0 +1,44 @@
+{
+  "exact": {
+    "backend": "StatevectorEstimator (exacto, precision 0)",
+    "shots": null
+  },
+  "shots": {
+    "backend": "AerSimulator ideal",
+    "shots": 1024,
+    "job_id": "03ac46bb-ba9c-412a-b477-eaeb39091172",
+    "secs": 0.503929615020752,
+    "depth": 9,
+    "ops": {
+      "ry": 16,
+      "cx": 6
+    }
+  },
+  "noisy": {
+    "backend": "AerSimulator + modelo de ruido de fake_fez",
+    "shots": 1024,
+    "job_id": "7e43674e-45f5-40ae-a9cc-a56caed22cc0",
+    "secs": 4.274962425231934,
+    "depth": 32,
+    "ops": {
+      "rz": 52,
+      "sx": 28,
+      "cz": 6
+    }
+  },
+  "hardware": {
+    "backend": "ibm_fez",
+    "shots": 1024,
+    "date_utc": "2026-12-12T12:31:50+00:00",
+    "job_id": "dcejt7dorb1c738u1q30",
+    "secs": 26.299439907073975,
+    "depth": 32,
+    "ops": {
+      "rz": 52,
+      "sx": 28,
+      "cz": 6
+    },
+    "mitigacion": "configuracion por defecto de EstimatorV2 (qiskit-ibm-runtime 0.52): 16 aleatorizaciones de twirling + circuitos de calibracion de lectura",
+    "qpu_seconds": 17
+  }
+}

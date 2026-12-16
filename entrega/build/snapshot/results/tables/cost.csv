@@ -1,0 +1,13 @@
+Dataset,Modelo,Parametros,Entrenamiento por fold (s),Inferencia por 100 muestras (s)
+CM1,Híbrido (Qiskit),14,114.008 ± 29.288,0.0800
+CM1,MLP clásico,13,0.071 ± 0.005,0.0000
+CM1,Reg. logística,5,0.002 ± 0.002,0.0000
+CM1,Random Forest,17488,0.371 ± 0.004,0.0268
+KC1,Híbrido (Qiskit),14,393.420 ± 34.919,0.0803
+KC1,MLP clásico,13,0.241 ± 0.010,0.0007
+KC1,Reg. logística,5,0.007 ± 0.004,0.0002
+KC1,Random Forest,99758,0.704 ± 0.161,0.0115
+PC1,Híbrido (Qiskit),14,587.581 ± 802.066,0.1628
+PC1,MLP clásico,13,0.368 ± 0.534,0.0000
+PC1,Reg. logística,5,0.008 ± 0.010,0.0004
+PC1,Random Forest,22812,0.843 ± 0.866,0.0329

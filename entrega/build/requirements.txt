@@ -1,0 +1,5 @@
+python-docx
+pandas
+numpy
+scipy
+scikit-learn
