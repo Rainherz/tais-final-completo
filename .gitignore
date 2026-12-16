@@ -18,3 +18,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Copyrighted reference material (Springer, not open access)
+*Springer*.pdf
+Capitulo15_traducido*.pdf
