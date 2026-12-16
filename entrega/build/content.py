@@ -676,7 +676,7 @@ def build(b):
     b.h2("Entorno y reproducibilidad")
     b.p("Se usó Python 3.11 con Qiskit 2.6.3, qiskit-machine-learning 0.9.1, qiskit-aer 0.18.4, "
         "qiskit-ibm-runtime 0.52.1, PyTorch 2.15 (CPU) y scikit-learn 1.9.1 [@javadi2024;@sahin2025;"
-        "@paszke2019]; la implementación de contraste usó cirq-core 1.7.0 y SymPy 1.14.0 en Python 3.11, versión con la que se ejecutó la validación cruzada. La comparación objetiva (equivalencia, líneas y tiempos) se ejecutó con cirq-core 1.8.0, que requiere Python 3.12, y se reprodujo con la 1.7.0 con los mismos resultados. Todo se ejecutó en una laptop con 12 hilos y 32 GB de RAM. Las semillas se fijan por fold. Cada fold se "
+        "@paszke2019]; la implementación de contraste usó cirq-core 1.7.0 y SymPy 1.14.0 en Python 3.11, versión con la que se ejecutó la validación cruzada. La comparación objetiva (equivalencia, líneas y tiempos) se ejecutó con cirq-core 1.8.0 (requiere Python 3.12 o superior) en Python 3.13 sobre Linux, en un equipo de 12 hilos y 15 GB de RAM, limitado a un hilo; la equivalencia numérica se reprodujo con cirq-core 1.7.0 en Python 3.11 (las 48 pruebas automáticas pasan). El entrenamiento y la validación cruzada se ejecutaron en una laptop con 12 hilos y 32 GB de RAM. Las semillas se fijan por fold. Cada fold se "
         "guarda en CSV al terminar y todo el experimento se reproduce con un solo comando (anexo 1). La clave "
         "de IBM Quantum se guarda localmente y no forma parte del código.")
 
